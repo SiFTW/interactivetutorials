@@ -653,4 +653,41 @@ async def test_reclaims_abandoned_disconnected_session_before_rejecting():
         assert len(backend.stopped) == 1
 
 
+@pytest.mark.asyncio
+async def test_health_reports_server_name_available_slots_and_cors():
+    backend = MockJupyterBackend()
+    cfg = SpawnerConfig(
+        server_name="Server 2",
+        allowed_origins=("https://mitchell.science",),
+        allowed_repos=("siftw/interactivetutorials",),
+        max_concurrent_sessions=4,
+        max_sessions_per_ip=4,
+        cull_interval_seconds=3600,
+        metrics_db_path=":memory:",
+        metrics_sample_interval_seconds=3600,
+    )
+    app = create_app(cfg, backend=backend)
+
+    async with TestClient(TestServer(app)) as client:
+        resp = await client.get("/health", headers={"Origin": "https://mitchell.science"})
+        assert resp.status == 200
+        assert resp.headers.get("Access-Control-Allow-Origin") == "https://mitchell.science"
+        data = await resp.json()
+        assert data["status"] == "ok"
+        assert data["server_name"] == "Server 2"
+        assert data["active_sessions"] == 0
+        assert data["max_sessions"] == 4
+        assert data["available_slots"] == 4
+
+        # Spawn one session and confirm available_slots decrements cleanly
+        r1 = await client.get("/build/gh/SiFTW/interactivetutorials/main")
+        e1 = parse_sse_events(await r1.text())
+        assert e1[-1]["phase"] == "ready"
+
+        resp2 = await client.get("/health", headers={"Origin": "https://mitchell.science"})
+        data2 = await resp2.json()
+        assert data2["active_sessions"] == 1
+        assert data2["available_slots"] == 3
+
+
 

@@ -196,6 +196,21 @@ html[data-theme="dark"] .mitchell-btn-secondary {
   border-color: #475569;
 }
 
+.mitchell-btn-failover {
+  background-color: #d97706;
+  color: #ffffff !important;
+  border-color: #b45309;
+}
+
+.mitchell-btn-failover:hover:not(:disabled) {
+  background-color: #b45309;
+}
+
+.mitchell-btn-failover:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
 .mitchell-header-live-btn {
   display: inline-flex !important;
   align-items: center;
