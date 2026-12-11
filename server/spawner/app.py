@@ -26,6 +26,7 @@ import logging
 import os
 import re
 import secrets
+import socket
 import time
 from typing import Any, Protocol
 
@@ -61,6 +62,7 @@ HOP_BY_HOP_HEADERS = frozenset(
 class SpawnerConfig:
     listen_host: str = "0.0.0.0"
     listen_port: int = 8787
+    server_name: str = ""
     public_base_url: str = ""
     kernel_image: str = "mitchell-lab/julia-tutorial-kernel:latest"
     user_network: str = "tutorials_user_net"
@@ -97,6 +99,7 @@ class SpawnerConfig:
         return cls(
             listen_host=os.environ.get("SPAWNER_HOST", "0.0.0.0"),
             listen_port=int(os.environ.get("SPAWNER_PORT", "8787")),
+            server_name=os.environ.get("SERVER_NAME", "").strip() or socket.gethostname(),
             public_base_url=os.environ.get("PUBLIC_BASE_URL", "").rstrip("/"),
             kernel_image=os.environ.get(
                 "KERNEL_IMAGE", "mitchell-lab/julia-tutorial-kernel:latest"
@@ -531,11 +534,16 @@ class TutorialSpawnerApp:
                 img_meta = await image_info_fn(self.config.kernel_image)
             except Exception:
                 img_meta = {}
+        active_count = len(self.sessions)
         return web.json_response(
             {
                 "status": "ok",
-                "active_sessions": len(self.sessions),
+                "server_name": self.config.server_name or socket.gethostname(),
+                "active_sessions": active_count,
                 "max_sessions": self.config.max_concurrent_sessions,
+                "available_slots": max(
+                    0, self.config.max_concurrent_sessions - active_count
+                ),
                 "kernel_image": self.config.kernel_image,
                 **img_meta,
                 "uptime_seconds": round(time.monotonic() - self.started_at, 1),
@@ -1147,6 +1155,7 @@ class TutorialSpawnerApp:
             {
                 "host": host,
                 "server": {
+                    "server_name": self.config.server_name or socket.gethostname(),
                     "active_sessions": len(containers),
                     "max_sessions": self.config.max_concurrent_sessions,
                     "max_sessions_per_ip": self.config.max_sessions_per_ip,

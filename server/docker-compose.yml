@@ -20,6 +20,7 @@ services:
     environment:
       SPAWNER_HOST: "0.0.0.0"
       SPAWNER_PORT: "8787"
+      SERVER_NAME: "${SERVER_NAME:-}"
       PUBLIC_BASE_URL: "${PUBLIC_BASE_URL:-https://kernels.mitchell.science}"
       KERNEL_IMAGE: "${KERNEL_IMAGE:-mitchell-lab/julia-tutorial-kernel:latest}"
       USER_NETWORK: "mitchell-tutorials_user_net"

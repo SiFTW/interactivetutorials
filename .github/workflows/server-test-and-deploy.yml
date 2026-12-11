@@ -9,6 +9,10 @@ on:
       - main
   workflow_dispatch:
 
+permissions:
+  contents: read
+  packages: write
+
 # Serialize Docker builds & promotions on 139.184.169.98 so concurrent pushes never clash
 concurrency:
   group: mitchell-server-docker
@@ -30,6 +34,7 @@ jobs:
     env:
       CANDIDATE_IMAGE: "mitchell-lab/julia-tutorial-kernel:ci-${{ github.run_id }}"
       LATEST_IMAGE: "mitchell-lab/julia-tutorial-kernel:latest"
+      GHCR_IMAGE: "ghcr.io/siftw/interactivetutorials/julia-tutorial-kernel"
 
     steps:
       - uses: actions/checkout@v4
@@ -64,7 +69,7 @@ jobs:
           docker tag "${CANDIDATE_IMAGE}" "${LATEST_IMAGE}"
           echo "Promoted ${CANDIDATE_IMAGE} -> ${LATEST_IMAGE} (sha=${{ github.sha }})"
 
-          # Preserve server-local .env (e.g. MAX_CONCURRENT_SESSIONS=40, ADMIN_TOKEN, CLOUDFLARE_TUNNEL_TOKEN)
+          # Preserve server-local .env (e.g. SERVER_NAME, MAX_CONCURRENT_SESSIONS=40, ADMIN_TOKEN, CLOUDFLARE_TUNNEL_TOKEN)
           # across repeated deploys even after com.docker.compose.project.working_dir moves to the runner workspace.
           COMPOSE_ENV_ARGS=()
           EXISTING_COMPOSE_DIR="$(docker inspect mitchell-tutorial-spawner --format '{{index .Config.Labels "com.docker.compose.project.working_dir"}}' 2>/dev/null || true)"
@@ -89,7 +94,7 @@ jobs:
             COMPOSE_ENV_ARGS=(--env-file "${TEMP_ENV_FILE}")
           elif docker inspect mitchell-tutorial-spawner >/dev/null 2>&1; then
             docker inspect mitchell-tutorial-spawner --format '{{range .Config.Env}}{{println .}}{{end}}' \
-              | grep -E '^(MAX_CONCURRENT_SESSIONS|MAX_SESSIONS_PER_IP|CONTAINER_MEM_LIMIT|CONTAINER_CPUS|CONTAINER_PIDS_LIMIT|IDLE_TIMEOUT_SECONDS|MAX_SESSION_AGE_SECONDS|ADMIN_TOKEN|PUBLIC_BASE_URL|ALLOWED_ORIGINS|ALLOWED_ORIGIN_REGEX|CLOUDFLARE_TUNNEL_TOKEN)=' \
+              | grep -E '^(SERVER_NAME|MAX_CONCURRENT_SESSIONS|MAX_SESSIONS_PER_IP|CONTAINER_MEM_LIMIT|CONTAINER_CPUS|CONTAINER_PIDS_LIMIT|IDLE_TIMEOUT_SECONDS|MAX_SESSION_AGE_SECONDS|ADMIN_TOKEN|PUBLIC_BASE_URL|ALLOWED_ORIGINS|ALLOWED_ORIGIN_REGEX|CLOUDFLARE_TUNNEL_TOKEN)=' \
               > "${TEMP_ENV_FILE}" || true
             if [[ -s "${TEMP_ENV_FILE}" ]]; then
               echo "Preserving runtime environment variables from existing mitchell-tutorial-spawner container"
@@ -127,6 +132,18 @@ jobs:
           python3 scripts/smoke_test_spawner.py \
             --url http://127.0.0.1:8787 \
             --expect-sha "${{ github.sha }}"
+
+      - name: Publish verified kernel image to GHCR for secondary Ubuntu servers (best-effort)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          SHORT_SHA="${GITHUB_SHA:0:12}"
+          docker tag "${LATEST_IMAGE}" "${GHCR_IMAGE}:latest"
+          docker tag "${LATEST_IMAGE}" "${GHCR_IMAGE}:sha-${SHORT_SHA}"
+          docker push "${GHCR_IMAGE}:latest"
+          docker push "${GHCR_IMAGE}:sha-${SHORT_SHA}"
+          echo "Published ${GHCR_IMAGE}:latest and :sha-${SHORT_SHA} for fallback servers."
 
       - name: Clean up temporary CI image tag
         if: always()

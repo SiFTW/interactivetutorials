@@ -15,10 +15,20 @@
 
   const THEBE_JS_URL = "https://unpkg.com/thebe@0.9.2/lib/index.js";
   const THEBE_CSS_URL = "https://unpkg.com/thebe@0.9.2/lib/thebe.css";
+  const FAILOVER = window.MitchellFailover || null;
+  const KERNEL_SERVERS =
+    FAILOVER && Array.isArray(FAILOVER.DEFAULT_SERVERS)
+      ? FAILOVER.DEFAULT_SERVERS
+      : [
+          { id: "jlp", name: "JLP", url: "https://kernels.mitchell.science" },
+          { id: "server2", name: "Server 2", url: "https://kernels2.mitchell.science" },
+          { id: "server3", name: "Server 3", url: "https://kernels3.mitchell.science" },
+        ];
+
   const BINDER_CONFIG = {
     repo: "SiFTW/interactivetutorials",
     ref: "main",
-    binderUrl: "https://kernels.mitchell.science",
+    binderUrl: KERNEL_SERVERS[0].url,
     repoProvider: "github",
   };
   const STORAGE_PREFIX = "mitchell-thebe-session-";
@@ -36,6 +46,7 @@
     reset: `<svg ${SVG_ATTR}><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><polyline points="3 3 3 8 8 8"/></svg>`,
     check: `<svg ${SVG_ATTR}><polyline points="20 6 9 17 4 12"/></svg>`,
     warn: `<svg ${SVG_ATTR}><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+    swap: `<svg ${SVG_ATTR}><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>`,
     fullscreen: `<svg ${SVG_ATTR}><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`,
     spinner: `<svg ${SPIN_ATTR}><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>`,
   };
@@ -43,6 +54,12 @@
   let activating = false;
   let activated = false;
   let activeSessionCreds = null;
+  let activeServer = null;
+  let healthMonitor = null;
+  let pendingFallbackTarget = null;
+  let thebeEventsBound = false;
+  let activeLabLinkBound = false;
+  let lastServerError = "";
 
   function runWhenReady(fn) {
     if (document.readyState === "loading") {
@@ -73,8 +90,8 @@
     const targets = [];
     const addTarget = (rawUrl, token) => {
       const t = parseSessionTarget(rawUrl, token);
-      if (!t || seen.has(t.sid)) return;
-      seen.add(t.sid);
+      if (!t || seen.has(`${t.origin}:${t.sid}`)) return;
+      seen.add(`${t.origin}:${t.sid}`);
       targets.push(t);
     };
     if (extraCreds && extraCreds.baseUrl && extraCreds.token) {
@@ -98,6 +115,11 @@
     return targets;
   }
 
+  function getSavedSessionOrigin() {
+    const targets = collectSavedSessions(activeSessionCreds);
+    return targets.length > 0 ? targets[0].origin : "";
+  }
+
   async function stopSavedSessions(extraCreds) {
     const targets = collectSavedSessions(extraCreds || activeSessionCreds);
     if (targets.length === 0) return;
@@ -119,24 +141,6 @@
         }
       })
     );
-  }
-
-  async function fetchServerImageId() {
-    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-    const timer = ctrl ? setTimeout(() => ctrl.abort(), 2500) : null;
-    try {
-      const resp = await fetch(`${BINDER_CONFIG.binderUrl}/health`, {
-        cache: "no-store",
-        signal: ctrl ? ctrl.signal : undefined,
-      });
-      if (!resp.ok) return "";
-      const data = await resp.json();
-      return (data && (data.kernel_image_id || data.kernel_git_sha)) || "";
-    } catch (_err) {
-      return "";
-    } finally {
-      if (timer) clearTimeout(timer);
-    }
   }
 
   function hasSavedSession() {
@@ -733,6 +737,9 @@
           </span>
         </div>
         <div class="mitchell-live-right">
+          <button id="mitchell-failover-btn" type="button" class="mitchell-btn mitchell-btn-failover" style="display:none;" title="Switch to a healthy fallback compute server while preserving your code edits">
+            ${ICONS.swap}Switch Server
+          </button>
           <button id="mitchell-present-btn" type="button" class="mitchell-btn mitchell-btn-present" title="Present this chapter as interactive slides in class">
             ${ICONS.slides}Present Slides
           </button>
@@ -795,6 +802,7 @@
       headerBtn,
       statusPill: bar.querySelector("#mitchell-status-pill"),
       statusMsg: bar.querySelector("#mitchell-status-msg"),
+      failoverBtn: bar.querySelector("#mitchell-failover-btn"),
       labLink: bar.querySelector("#mitchell-lab-link"),
       resetBtn: bar.querySelector("#mitchell-reset-btn"),
     };
@@ -926,7 +934,110 @@
     }
   }
 
-  async function activateThebe(ui) {
+  function readyStatusSummary(lang, serverInfo, restoredEditsCount) {
+    const srvName = serverInfo ? serverInfo.serverName : "JLP";
+    const pill =
+      serverInfo && serverInfo.isFallback ? `${lang} Ready · ${srvName}` : `${lang} Ready`;
+    const baseMsg =
+      serverInfo && serverInfo.isFallback
+        ? `Connected to fallback server ${srvName} (${serverInfo.primaryName || "JLP"} unavailable). Run each cell below (Shift + Enter or click Run).`
+        : `Connected to ${srvName} — run each cell below (Shift + Enter or click Run) to reveal its live output.`;
+    const suffix =
+      restoredEditsCount > 0 ? " Your live code edits were preserved." : "";
+    return { pill, msg: baseMsg + suffix };
+  }
+
+  async function switchToFallbackServer(ui, targetServer) {
+    if (!targetServer || !targetServer.url) return;
+    if (healthMonitor) {
+      healthMonitor.stop();
+      healthMonitor = null;
+    }
+    if (ui.failoverBtn) {
+      ui.failoverBtn.disabled = true;
+      ui.failoverBtn.innerHTML = `${ICONS.spinner}Switching to ${targetServer.serverName}…`;
+    }
+    setStatus(
+      ui,
+      "loading",
+      "Switching Server…",
+      `Saving your code edits and connecting to fallback server ${targetServer.serverName}…`
+    );
+    const edits = FAILOVER ? FAILOVER.captureCodeMirrorEdits() : [];
+    if (FAILOVER) {
+      FAILOVER.saveFailoverState({
+        pathname: window.location.pathname,
+        preferredUrl: targetServer.url,
+        fromServerName: activeServer ? activeServer.serverName : "JLP",
+        edits,
+      });
+    }
+    await stopSavedSessions(activeSessionCreds);
+    clearSavedSessions();
+    window.location.reload();
+  }
+
+  function startSessionHealthMonitor(ui, serverInfo, lang) {
+    if (!FAILOVER || !serverInfo) return;
+    if (healthMonitor) {
+      healthMonitor.stop();
+      healthMonitor = null;
+    }
+    healthMonitor = FAILOVER.createHealthMonitor({
+      server: serverInfo.server,
+      servers: KERNEL_SERVERS,
+      intervalMs: 30000,
+      consecutiveFailures: 2,
+      onDisconnect: ({ fallback }) => {
+        pendingFallbackTarget = fallback || null;
+        const downName = serverInfo.serverName || "Compute server";
+        if (ui.headerBtn) {
+          ui.headerBtn.classList.remove("is-ready");
+          ui.headerBtn.disabled = false;
+          ui.headerBtn.innerHTML = `${ICONS.swap}Switch Server`;
+        }
+        if (fallback) {
+          if (ui.failoverBtn) {
+            ui.failoverBtn.disabled = false;
+            ui.failoverBtn.innerHTML = `${ICONS.swap}Switch to ${fallback.serverName}`;
+            ui.failoverBtn.style.display = "inline-flex";
+          }
+          setStatus(
+            ui,
+            "error",
+            `${downName} Offline`,
+            `${downName} appears offline or disconnected. ${fallback.serverName} is online — click Switch to ${fallback.serverName} to continue (your code edits are preserved).`
+          );
+        } else {
+          if (ui.failoverBtn) {
+            ui.failoverBtn.style.display = "none";
+          }
+          setStatus(
+            ui,
+            "error",
+            "Servers Offline",
+            `${downName} appears offline and no fallback servers responded. Please wait a moment and click Reset Session.`
+          );
+        }
+      },
+      onRecover: () => {
+        pendingFallbackTarget = null;
+        if (ui.failoverBtn) {
+          ui.failoverBtn.style.display = "none";
+        }
+        if (ui.headerBtn) {
+          ui.headerBtn.classList.add("is-ready");
+          ui.headerBtn.disabled = true;
+          ui.headerBtn.innerHTML = `${ICONS.check}${lang} Live`;
+        }
+        const summary = readyStatusSummary(lang, serverInfo, 0);
+        setStatus(ui, "ready", summary.pill, summary.msg);
+      },
+    });
+    healthMonitor.start();
+  }
+
+  async function activateThebe(ui, pendingFailover) {
     if (activating || activated) return;
     const kernel = ui.kernel;
     const lang = kernel.shortLabel;
@@ -938,44 +1049,30 @@
       ui.headerBtn.disabled = true;
       ui.headerBtn.innerHTML = `${ICONS.spinner}Connecting…`;
     }
+    if (ui.failoverBtn) {
+      ui.failoverBtn.style.display = "none";
+    }
     mountOutputVeils(retryActivate, lang);
     setStatus(
       ui,
       "loading",
-      "Connecting…",
-      `Loading interactive editor and connecting to ${lang} kernel on kernels.mitchell.science…`
+      "Checking servers…",
+      `Checking compute server availability for ${lang} (JLP → fallback servers)…`
     );
 
-    let lastServerError = "";
+    lastServerError = "";
     try {
       loadStylesheet(THEBE_CSS_URL);
       await loadScript(THEBE_JS_URL);
 
-      // If the server deployed a newer kernel image since this browser cached a session,
-      // automatically retire the old container so students get the latest teaching files.
-      const serverImageId = await fetchServerImageId();
-      if (serverImageId && hasSavedSession()) {
-        let savedImageId = "";
-        try {
-          savedImageId = window.localStorage.getItem(IMAGE_ID_KEY) || "";
-        } catch (_e) {
-          savedImageId = "";
-        }
-        if (savedImageId && savedImageId !== serverImageId) {
-          setStatus(
-            ui,
-            "loading",
-            "Updating…",
-            "A newer tutorial environment is available on the server — launching a fresh container…"
-          );
-          await stopSavedSessions();
-          clearSavedSessions();
-        }
-      }
+      const queryOverride = FAILOVER ? FAILOVER.readQueryOverride(KERNEL_SERVERS) : null;
+      const preferredUrl =
+        (pendingFailover && pendingFailover.preferredUrl) ||
+        (queryOverride && queryOverride.url) ||
+        "";
 
-      prepareCellsForThebe(kernel);
-
-      if (window.thebe && window.thebe.events) {
+      if (!thebeEventsBound && window.thebe && window.thebe.events) {
+        thebeEventsBound = true;
         window.thebe.events.on("status", (_evt, data) => {
           if (data && data.subject === "cell") {
             if (data.status === "executing" || data.status === "idle") {
@@ -985,18 +1082,20 @@
           }
           const msg = data && data.message ? data.message : "";
           const status = data && data.status ? data.status : "launching";
+          if (activated && (status === "dead" || status === "disconnected" || status === "failed")) {
+            if (healthMonitor) {
+              healthMonitor.checkNow(true);
+            }
+            return;
+          }
           if (status === "failed") {
             if (msg) lastServerError = msg;
-            setStatus(ui, "error", "Connection Failed", msg || `Failed to launch ${lang} kernel.`);
           } else if (status === "ready") {
-            setStatus(
-              ui,
-              "ready",
-              `${lang} Ready`,
-              "Edit any parameter or code below, then press Shift + Enter (or click Run)."
-            );
-          } else {
-            setStatus(ui, "loading", "Launching…", msg || `Status: ${status}`);
+            const summary = readyStatusSummary(lang, activeServer, 0);
+            setStatus(ui, "ready", summary.pill, summary.msg);
+          } else if (!activated) {
+            const srvLabel = activeServer ? ` (${activeServer.serverName})` : "";
+            setStatus(ui, "loading", `Launching${srvLabel}…`, msg || `Status: ${status}`);
           }
         });
 
@@ -1007,74 +1106,186 @@
           }
           const msg = (data && data.message) || lastServerError || `Failed to connect to ${lang} kernel server.`;
           lastServerError = msg;
-          setStatus(ui, "error", "Error", msg);
-          ui.launchBtn.disabled = false;
-          ui.launchBtn.innerHTML = `${ICONS.play}Retry Connection`;
-          if (ui.headerBtn) {
-            ui.headerBtn.disabled = false;
-            ui.headerBtn.innerHTML = `${ICONS.play}Retry ${lang}`;
+          if (activated && healthMonitor) {
+            healthMonitor.checkNow(true);
           }
-          ui.resetBtn.style.display = "inline-flex";
-          activating = false;
-          mountOutputVeils(retryActivate, lang);
         });
       }
 
-      const result = await window.thebe.bootstrap({
-        useBinder: true,
-        requestKernel: true,
-        predefinedOutput: true,
-        mountStatusWidget: false,
-        mountActivateWidget: false,
-        mountRunButton: true,
-        mountRunAllButton: true,
-        mountRestartButton: true,
-        mountRestartAllButton: true,
-        selector: "[data-executable]",
-        outputSelector: "[data-output]",
-        binderOptions: BINDER_CONFIG,
-        kernelOptions: {
-          kernelName: kernel.kernelName,
-          path: `/${kernel.kernelName}.ipynb`,
-        },
-        savedSessionOptions: {
-          enabled: true,
-          maxAge: 7200,
-          storagePrefix: STORAGE_PREFIX,
-        },
-        codeMirrorConfig: {
-          theme: "default",
-          mode: kernel.codeMirrorMode,
-          readOnly: false,
-          lineNumbers: true,
-          autoRefresh: true,
-          matchBrackets: true,
-        },
-      });
+      const failedUrls = [];
+      let result = null;
+      let chosenSelection = null;
 
-      if (serverImageId) {
+      while (failedUrls.length < KERNEL_SERVERS.length) {
+        const savedOrigin = hasSavedSession() ? getSavedSessionOrigin() : "";
+        let selection;
+        if (FAILOVER) {
+          selection = await FAILOVER.selectServerForLaunch({
+            servers: KERNEL_SERVERS,
+            savedSessionOrigin: savedOrigin,
+            preferredUrl: failedUrls.length === 0 ? preferredUrl : "",
+            excludeUrls: failedUrls,
+            timeoutMs: 3000,
+          });
+        } else {
+          const fallbackSrv = KERNEL_SERVERS.find((s) => !failedUrls.includes(s.url));
+          selection = {
+            selected: fallbackSrv
+              ? { server: fallbackSrv, url: fallbackSrv.url, serverName: fallbackSrv.name, imageId: "", ok: true }
+              : null,
+            probes: [],
+            isFallback: Boolean(fallbackSrv && fallbackSrv.url !== KERNEL_SERVERS[0].url),
+            savedServerDown: false,
+            primaryName: KERNEL_SERVERS[0].name,
+          };
+        }
+
+        if (!selection.selected) {
+          const checkedNames = KERNEL_SERVERS.map((s) => s.name).join(", ");
+          throw new Error(
+            lastServerError ||
+              `None of our compute servers (${checkedNames}) responded. Please try again in a minute.`
+          );
+        }
+
+        const target = selection.selected;
+        const targetInfo = {
+          server: target.server,
+          url: target.url,
+          serverName: target.serverName,
+          imageId: target.imageId || "",
+          isFallback: selection.isFallback,
+          primaryName: selection.primaryName || KERNEL_SERVERS[0].name,
+        };
+        activeServer = targetInfo;
+
+        if (hasSavedSession()) {
+          let savedImageId = "";
+          try {
+            savedImageId = window.localStorage.getItem(IMAGE_ID_KEY) || "";
+          } catch (_e) {
+            savedImageId = "";
+          }
+          const switchingOrigin = savedOrigin && savedOrigin !== target.url;
+          const imageUpdated = target.imageId && savedImageId && savedImageId !== target.imageId;
+          if (selection.savedServerDown || switchingOrigin || imageUpdated) {
+            setStatus(
+              ui,
+              "loading",
+              selection.savedServerDown ? "Failing over…" : "Updating…",
+              selection.savedServerDown
+                ? `Previous compute server is offline — launching a fresh ${lang} session on ${target.serverName}…`
+                : `Launching a fresh ${lang} workspace on ${target.serverName}…`
+            );
+            if (!selection.savedServerDown) {
+              await stopSavedSessions();
+            }
+            clearSavedSessions();
+          }
+        }
+
+        setStatus(
+          ui,
+          "loading",
+          selection.isFallback ? `Fallback: ${target.serverName}…` : `Connecting (${target.serverName})…`,
+          selection.isFallback
+            ? `${targetInfo.primaryName} is unavailable — connecting to fallback server ${target.serverName}…`
+            : `Loading interactive editor and connecting to ${lang} kernel on ${target.serverName}…`
+        );
+
+        prepareCellsForThebe(kernel);
+        lastServerError = "";
+
         try {
-          window.localStorage.setItem(IMAGE_ID_KEY, serverImageId);
+          const attemptResult = await window.thebe.bootstrap({
+            useBinder: true,
+            requestKernel: true,
+            predefinedOutput: true,
+            mountStatusWidget: false,
+            mountActivateWidget: false,
+            mountRunButton: true,
+            mountRunAllButton: true,
+            mountRestartButton: true,
+            mountRestartAllButton: true,
+            selector: "[data-executable]",
+            outputSelector: "[data-output]",
+            binderOptions: Object.assign({}, BINDER_CONFIG, { binderUrl: target.url }),
+            kernelOptions: {
+              kernelName: kernel.kernelName,
+              path: `/${kernel.kernelName}.ipynb`,
+            },
+            savedSessionOptions: {
+              enabled: true,
+              maxAge: 7200,
+              storagePrefix: STORAGE_PREFIX,
+            },
+            codeMirrorConfig: {
+              theme: "default",
+              mode: kernel.codeMirrorMode,
+              readOnly: false,
+              lineNumbers: true,
+              autoRefresh: true,
+              matchBrackets: true,
+            },
+          });
+
+          const credsCheck = extractServerCredentials(attemptResult);
+          if (!attemptResult || (!credsCheck && lastServerError)) {
+            throw new Error(lastServerError || `Failed to launch ${lang} kernel on ${target.serverName}`);
+          }
+
+          result = attemptResult;
+          chosenSelection = targetInfo;
+          break;
+        } catch (attemptErr) {
+          console.warn(
+            `[ssc-thebe] Launch on ${target.serverName} (${target.url}) failed:`,
+            attemptErr
+          );
+          failedUrls.push(target.url);
+          clearSavedSessions();
+          if (failedUrls.length >= KERNEL_SERVERS.length) {
+            throw attemptErr;
+          }
+          setStatus(
+            ui,
+            "loading",
+            "Trying fallback…",
+            `${target.serverName} could not start a kernel — trying the next available server…`
+          );
+        }
+      }
+
+      if (!result || !chosenSelection) {
+        throw new Error(lastServerError || "Could not connect to any compute server.");
+      }
+
+      if (chosenSelection.imageId) {
+        try {
+          window.localStorage.setItem(IMAGE_ID_KEY, chosenSelection.imageId);
         } catch (_e) {
           // Ignore storage access errors
         }
       }
 
+      let restoredEditsCount = 0;
+      if (FAILOVER && pendingFailover && Array.isArray(pendingFailover.edits)) {
+        restoredEditsCount = FAILOVER.restoreCodeMirrorEdits(pendingFailover.edits);
+      }
+
       activated = true;
       activating = false;
+      activeServer = chosenSelection;
       ui.launchBtn.style.display = "none";
       if (ui.headerBtn) {
         ui.headerBtn.innerHTML = `${ICONS.check}${lang} Live`;
         ui.headerBtn.classList.add("is-ready");
       }
       ui.resetBtn.style.display = "inline-flex";
-      setStatus(
-        ui,
-        "ready",
-        `${lang} Ready`,
-        "Run each cell below (Shift + Enter or click Run) to reveal its live output."
-      );
+      const summary = readyStatusSummary(lang, chosenSelection, restoredEditsCount);
+      setStatus(ui, "ready", summary.pill, summary.msg);
       mountOutputVeils(retryActivate, lang);
+      startSessionHealthMonitor(ui, chosenSelection, lang);
 
       const creds = extractServerCredentials(result);
       if (creds) {
@@ -1132,32 +1343,36 @@
           }
         });
 
-        ui.labLink.addEventListener("click", async (evt) => {
-          if (evt.metaKey || evt.ctrlKey || evt.shiftKey || evt.altKey || evt.button !== 0) {
-            return;
-          }
-          evt.preventDefault();
-          const labWin = window.open("about:blank", "_blank");
-          if (labWin) {
-            try {
-              labWin.document.title = "Opening JupyterLab…";
-              labWin.document.body.innerHTML =
-                '<p style="font-family:system-ui,sans-serif;padding:2rem;color:#334155;">Syncing your current SSC notebook and opening JupyterLab…</p>';
-            } catch (_e) {
-              // Ignore document write errors
+        if (!activeLabLinkBound) {
+          activeLabLinkBound = true;
+          ui.labLink.addEventListener("click", async (evt) => {
+            if (evt.metaKey || evt.ctrlKey || evt.shiftKey || evt.altKey || evt.button !== 0) {
+              return;
             }
-          }
-          const nbName = await syncCurrentNotebookToServer(creds, kernel);
-          const targetUrl = buildLabUrl(creds.baseUrl, creds.token, nbName);
-          currentLabUrl = targetUrl;
-          ui.labLink.href = targetUrl;
-          if (labWin) {
-            labWin.opener = null;
-            labWin.location.href = targetUrl;
-          } else {
-            window.open(targetUrl, "_blank", "noopener");
-          }
-        });
+            evt.preventDefault();
+            const liveCreds = activeSessionCreds || creds;
+            const labWin = window.open("about:blank", "_blank");
+            if (labWin) {
+              try {
+                labWin.document.title = "Opening JupyterLab…";
+                labWin.document.body.innerHTML =
+                  '<p style="font-family:system-ui,sans-serif;padding:2rem;color:#334155;">Syncing your current SSC notebook and opening JupyterLab…</p>';
+              } catch (_e) {
+                // Ignore document write errors
+              }
+            }
+            const nbName = await syncCurrentNotebookToServer(liveCreds, kernel);
+            const targetUrl = buildLabUrl(liveCreds.baseUrl, liveCreds.token, nbName);
+            currentLabUrl = targetUrl;
+            ui.labLink.href = targetUrl;
+            if (labWin) {
+              labWin.opener = null;
+              labWin.location.href = targetUrl;
+            } else {
+              window.open(targetUrl, "_blank", "noopener");
+            }
+          });
+        }
       }
     } catch (err) {
       console.error("[ssc-thebe] Activation failed:", err);
@@ -1172,7 +1387,7 @@
       const detail =
         lastServerError ||
         (err && err.message) ||
-        "Could not reach kernels.mitchell.science.";
+        "Could not reach any Mitchell Lab compute server.";
       setStatus(ui, "error", "Connection Failed", detail);
       mountOutputVeils(retryActivate, lang);
     }
@@ -1193,10 +1408,27 @@
 
     const triggerActivate = () => activateThebe(ui);
     ui.launchBtn.addEventListener("click", triggerActivate);
+    if (ui.failoverBtn) {
+      ui.failoverBtn.addEventListener("click", () => {
+        if (pendingFallbackTarget) {
+          switchToFallbackServer(ui, pendingFallbackTarget);
+        }
+      });
+    }
     if (ui.headerBtn) {
-      ui.headerBtn.addEventListener("click", triggerActivate);
+      ui.headerBtn.addEventListener("click", () => {
+        if (activated && pendingFallbackTarget) {
+          switchToFallbackServer(ui, pendingFallbackTarget);
+        } else {
+          triggerActivate();
+        }
+      });
     }
     ui.resetBtn.addEventListener("click", async () => {
+      if (healthMonitor) {
+        healthMonitor.stop();
+        healthMonitor = null;
+      }
       ui.resetBtn.disabled = true;
       ui.resetBtn.innerHTML = `${ICONS.spinner}Resetting…`;
       await stopSavedSessions(activeSessionCreds);
@@ -1207,7 +1439,13 @@
     addPreActivationCellPills(triggerActivate, kernel);
     mountOutputVeils(triggerActivate, kernel.shortLabel);
 
-    if (hasSavedSession()) {
+    const pendingFailover = FAILOVER
+      ? FAILOVER.consumeFailoverState(window.location.pathname)
+      : null;
+
+    if (pendingFailover) {
+      activateThebe(ui, pendingFailover);
+    } else if (hasSavedSession()) {
       activateThebe(ui);
     }
   });

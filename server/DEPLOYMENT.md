@@ -2,6 +2,8 @@
 
 This deployment runs **100% independently** of your existing production JupyterHub (`https://jeanlucpacard.mitchell.science`). You do **not** need to find, edit, or restart your existing JupyterHub configuration or containers.
 
+> **Deploying across multiple Ubuntu servers with automatic failover?** See **[`server/MULTI_SERVER.md`](MULTI_SERVER.md)** for our 1-command `server/setup-node.sh` script to run `kernels2.mitchell.science` and `kernels3.mitchell.science` as automatic fallback servers alongside JLP (`kernels.mitchell.science`).
+
 ## Safety guarantees for `139.184.169.98`
 
 | Concern | How this stack isolates it |

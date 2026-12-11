@@ -169,6 +169,22 @@ html.mitchell-show-secondary-mobile .mitchell-drawer-backdrop {
   background: #f1f5f9;
 }
 
+.mitchell-btn-failover {
+  background: #d97706;
+  color: #ffffff !important;
+  border-color: #b45309;
+}
+
+.mitchell-btn-failover:hover:not(:disabled) {
+  background: #b45309;
+  transform: translateY(-1px);
+}
+
+.mitchell-btn-failover:disabled {
+  opacity: 0.72;
+  cursor: wait;
+}
+
 .mitchell-header-live-btn,
 .mitchell-header-present-btn {
   display: inline-flex;
