@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 515" role="img" aria-label="Four-section Mitchell Lab notebook layout in runMM_tutorial.ipynb paired with the multiscale_btncad workspace directory tree">
+  <defs>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0d9488"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#d97706"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="515" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+
+  <text x="480" y="34" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="700" fill="#0f172a">
+    Inside runMM_tutorial.ipynb &amp; the multiscale_btncad/ Workspace
+  </text>
+  <text x="480" y="55" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" fill="#475569">
+    Four-section Mitchell Lab notebook structure paired with modular CSV definitions, solvers, and disk outputs
+  </text>
+
+  <!-- Left Panel: 4-Section Notebook Layout -->
+  <rect x="20" y="76" width="480" height="390" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+  <rect x="20" y="76" width="480" height="34" rx="10" fill="#0f172a"/>
+  <rect x="20" y="96" width="480" height="14" fill="#0f172a"/>
+  <text x="260" y="98" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="700" fill="#ffffff">
+    Notebook Layout: multiscale_btncad/runMM_tutorial.ipynb
+  </text>
+
+  <!-- Section 1 -->
+  <rect x="36" y="122" width="448" height="76" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="260" y="144" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="700" fill="#1e40af">
+    Section 1: Packages &amp; Parameters (Cells 1–3)
+  </text>
+  <text x="260" y="164" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#0f172a">
+    Load DifferentialEquations, Plots, CSV, DataFrames, Serialization
+  </text>
+  <text x="260" y="182" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#475569">
+    Set condition name, numCells, maxTimeTC, CV &amp; mutations
+  </text>
+
+  <!-- Section 2 -->
+  <rect x="36" y="210" width="448" height="76" rx="8" fill="#faf5ff" stroke="#7c3aed" stroke-width="1.8"/>
+  <text x="260" y="232" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="700" fill="#6d28d9">
+    Section 2: Function Definitions (Cells 4–22)
+  </text>
+  <text x="260" y="252" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#0f172a">
+    Define mutable struct cell, CSV2Julia builder &amp; ODE system
+  </text>
+  <text x="260" y="270" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#475569">
+    Pre-sim steady state, ContinuousCallbacks &amp; runCell worker
+  </text>
+
+  <!-- Section 3 -->
+  <rect x="36" y="298" width="448" height="76" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/>
+  <text x="260" y="320" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="700" fill="#0f766e">
+    Section 3: Run the Model (Cells 23–25)
+  </text>
+  <text x="260" y="340" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#0f172a">
+    initialiseFirstCells() → SSDoutputs/unprocessedCells/
+  </text>
+  <text x="260" y="358" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#475569">
+    Run Threads.@threads queue &amp; log lock-safe cellCounts.csv
+  </text>
+
+  <!-- Section 4 -->
+  <rect x="36" y="386" width="448" height="68" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+  <text x="260" y="408" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="700" fill="#b45309">
+    Section 4: Output Plotting &amp; Assignments (Cells 26–30)
+  </text>
+  <text x="260" y="427" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#0f172a">
+    Reload processedCells/*.jls trajectories &amp; cellCounts.csv
+  </text>
+  <text x="260" y="444" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#475569">
+    Plot population dynamics &amp; test perturbation assignments
+  </text>
+
+  <!-- Right Panel: Workspace Directory Tree -->
+  <rect x="550" y="76" width="390" height="390" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+  <rect x="550" y="76" width="390" height="34" rx="10" fill="#1e293b"/>
+  <rect x="550" y="96" width="390" height="14" fill="#1e293b"/>
+  <text x="745" y="98" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="700" fill="#ffffff">
+    Workspace: multiscale_btncad/
+  </text>
+
+  <!-- Tree Trunk -->
+  <line x1="572" y1="110" x2="572" y2="418" stroke="#94a3b8" stroke-width="2"/>
+
+  <!-- Folder 1: moduleDefinitionFiles/ -->
+  <line x1="572" y1="150" x2="588" y2="150" stroke="#94a3b8" stroke-width="2"/>
+  <rect x="588" y="122" width="336" height="56" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.6"/>
+  <text x="756" y="144" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="700" fill="#1d4ed8">
+    moduleDefinitionFiles/
+  </text>
+  <text x="756" y="163" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#334155">
+    6 BTNCAD modules + linking2023 CSV tables
+  </text>
+
+  <!-- Folder 2: initialConditions/ -->
+  <line x1="572" y1="217" x2="588" y2="217" stroke="#94a3b8" stroke-width="2"/>
+  <rect x="588" y="189" width="336" height="56" rx="8" fill="#faf5ff" stroke="#7c3aed" stroke-width="1.6"/>
+  <text x="756" y="211" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="700" fill="#6d28d9">
+    initialConditions/
+  </text>
+  <text x="756" y="230" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#334155">
+    Baseline starting species concentrations (.csv)
+  </text>
+
+  <!-- Folder 3: csv2Julia/ -->
+  <line x1="572" y1="284" x2="588" y2="284" stroke="#94a3b8" stroke-width="2"/>
+  <rect x="588" y="256" width="336" height="56" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
+  <text x="756" y="278" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="700" fill="#0f766e">
+    csv2Julia/
+  </text>
+  <text x="756" y="297" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#334155">
+    Combines CSVs &amp; generates ODE Julia code
+  </text>
+
+  <!-- Folder 4: utilityFunctions/ -->
+  <line x1="572" y1="351" x2="588" y2="351" stroke="#94a3b8" stroke-width="2"/>
+  <rect x="588" y="323" width="336" height="56" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+  <text x="756" y="345" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="700" fill="#b45309">
+    utilityFunctions/
+  </text>
+  <text x="756" y="364" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#334155">
+    fixSpecies.jl (clamps dy[i] = 0 in SS &amp; TC)
+  </text>
+
+  <!-- Folder 5: SSDoutputs/ -->
+  <line x1="572" y1="418" x2="588" y2="418" stroke="#94a3b8" stroke-width="2"/>
+  <rect x="588" y="390" width="336" height="56" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+  <text x="756" y="412" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="700" fill="#b91c1c">
+    SSDoutputs/
+  </text>
+  <text x="756" y="431" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#334155">
+    unprocessedCells/, processedCells/, cellCounts.csv
+  </text>
+
+  <!-- Clean gutter connectors between Notebook Sections and Workspace -->
+  <line x1="500" y1="248" x2="544" y2="248" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#arr-purple)"/>
+  <text x="524" y="238" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#6d28d9">
+    loads
+  </text>
+
+  <path d="M 500 336 L 525 336 L 525 404 L 544 404" fill="none" stroke="#0d9488" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+  <text x="525" y="326" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#0f766e">
+    writes
+  </text>
+
+  <line x1="550" y1="432" x2="506" y2="432" stroke="#d97706" stroke-width="2.2" marker-end="url(#arr-amber)"/>
+  <text x="528" y="448" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#b45309">
+    reads
+  </text>
+
+  <!-- Footer -->
+  <text x="480" y="494" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" fill="#475569">
+    Tip: Edit experimental parameters in Section 1, run Cells 23–25, and inspect survival &amp; lineage plots in Section 4.
+  </text>
+</svg>

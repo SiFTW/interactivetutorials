@@ -186,6 +186,9 @@ def discover_notebooks(repo_dir: Path, filt: str | None) -> list[Path]:
         root = repo_dir / root_name
         if root.is_dir():
             nbs.extend(sorted(root.rglob("*.ipynb")))
+    btncad_nb = repo_dir / "tutorials" / "multiscale_btncad" / "runMM_tutorial.ipynb"
+    if btncad_nb.is_file():
+        nbs.append(btncad_nb)
     nbs = [p for p in nbs if ".ipynb_checkpoints" not in p.parts and "_build" not in p.parts]
     if filt:
         nbs = [p for p in nbs if filt in str(p.relative_to(repo_dir))]
@@ -218,7 +221,7 @@ def prepare_workspace(repo_dir: Path, work_dir: Path) -> None:
             elif item.is_dir() and item.name != "__pycache__":
                 shutil.copytree(item, dst)
 
-    for sub in ("MD", "NFkB", "NFkB_Figure5", "vareli_microenvironment", "apoptosis", "cellCycle", "multiscale"):
+    for sub in ("MD", "NFkB", "NFkB_Figure5", "vareli_microenvironment", "apoptosis", "cellCycle", "multiscale", "multiscale_btncad"):
         src = repo_dir / "tutorials" / sub
         if src.is_dir():
             shutil.copytree(

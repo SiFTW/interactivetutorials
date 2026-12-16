@@ -10,3 +10,13 @@ server/.env
 tutorials/toyModel/toyModel.jl
 tutorials/toyModel/variableNames.jl
 tutorials/toyModel/scanIncludes.jl
+tutorials/multiscale_btncad/modelFiles/
+tutorials/multiscale_btncad/combinedModelDefinitionFiles/
+tutorials/multiscale_btncad/distrbutedCombinedModelDefinitionFiles/
+tutorials/multiscale_btncad/SSDoutputs/
+tutorials/multiscale_btncad/*_log.jl
+tutorials/multiscale_btncad/graphStructure.csv
+tutorials/multiscale_btncad/treeStructure.csv
+tutorials/multiscale_btncad/cellCounts.csv
+tutorials/multiscale_btncad/runMM_*.ipynb
+!tutorials/multiscale_btncad/runMM_tutorial.ipynb

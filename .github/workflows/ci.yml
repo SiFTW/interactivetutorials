@@ -29,6 +29,14 @@ jobs:
           # ODE Modelling Tutorials (/tutorials)
           test -f publish/tutorials/index.html
           test -f publish/tutorials/tutorial-1/01-running-the-toy-model.html
+          test -f publish/tutorials/tutorial-8/01-arrays-push-dicts-and-dataframes.html
+          test -f publish/tutorials/tutorial-8/02-structs-files-and-parallel-processing.html
+          test -f publish/tutorials/tutorial-9/01-notebook-layout-and-parameters.html
+          test -f publish/tutorials/tutorial-9/02-inputs-combining-and-compiling-btncad.html
+          test -f publish/tutorials/tutorial-10/01-cell-struct-callbacks-and-steady-state.html
+          test -f publish/tutorials/tutorial-10/02-parallel-engine-running-and-plotting.html
+          test -f publish/tutorials/tutorial-11/01-assignments-stimuli-and-mutations.html
+          test -f publish/tutorials/tutorial-11/02-assignments-drugs-and-patient-modelling.html
           test -f publish/tutorials/tutorial-1/03-editing-models-challenges.html
           test -f publish/tutorials/tutorial-2/01-modifiers-and-induction.html
           test -f publish/tutorials/tutorial-2/02-modifier-challenges.html
@@ -103,6 +111,7 @@ jobs:
           python3 -B -W error -m py_compile tutorials/NFkB/csv2Julia/csv2model-multiscale.py
           python3 -B -W error -m py_compile tutorials/apoptosis/csv2model-multiscale.py
           python3 -B -W error -m py_compile tutorials/cellCycle/csv2model-multiscale.py
+          python3 -B -W error -m py_compile tutorials/multiscale_btncad/csv2Julia/csv2model-multiscale.py
           TMPDIR="$(mktemp -d)"
           cp -R tutorials/toyModel/. "$TMPDIR/"
           (
@@ -127,6 +136,33 @@ jobs:
             python3 -B -W error csv2model-multiscale.py reactions_cellCycle.csv parameters_cellCycle.csv rateLaws_cellCycle.csv odeCellCycle.jl scan
             grep -q "function odeCellCycle(dy,y,p,t)" odeCellCycle.jl
             grep -q '"k1_myc"=>1.0' scanIncludes.jl
+          )
+          BTNCAD_DIR="$(mktemp -d)"
+          cp -R tutorials/multiscale_btncad/. "$BTNCAD_DIR/"
+          (
+            cd "$BTNCAD_DIR"
+            python3 - <<'PY'
+          import csv, os
+          os.makedirs("combinedModelDefinitionFiles", exist_ok=True)
+          mods = ["TLR", "BCR", "NFkB-new", "cellCycle", "apoptosis-new", "differentiation", "linking2023"]
+          for fname in ("parameters.csv", "reactions.csv", "rateLaws.csv"):
+              header = None
+              rows = []
+              for m in mods:
+                  with open(os.path.join("moduleDefinitionFiles", m, fname), newline="") as f:
+                      r = list(csv.reader(f))
+                      if not header:
+                          header = r[0]
+                      rows.extend([row for row in r[1:] if any(c.strip() for c in row)])
+              with open(os.path.join("combinedModelDefinitionFiles", fname), "w", newline="") as out:
+                  w = csv.writer(out)
+                  w.writerow(header)
+                  w.writerows(rows)
+          PY
+            cd combinedModelDefinitionFiles
+            python3 -B -W error ../csv2Julia/csv2model-multiscale.py reactions.csv parameters.csv rateLaws.csv odeFunc.jl param
+            grep -q "function odeFunc!(dy,y,p,t)" odeFunc.jl
+            grep -q "RelAnp50n" variableNames.jl
           )
       - name: Verify server auto-update & GitHub runner scripts (syntax & selective rebuild logic)
         run: |
@@ -189,6 +225,22 @@ jobs:
           python3 scripts/test_notebooks.py --repo . --language python --julia-args "--project=server" --syntax-only
           python3 scripts/test_notebooks.py --repo . --language python --julia-args="--sysimage=/opt/julia-env/tutorial_sysimage.so --project=/opt/julia-env" --syntax-only
           python3 scripts/test_notebooks.py --repo . --language python --julia-args "--sysimage=/opt/julia-env/tutorial_sysimage.so --project=/opt/julia-env" --syntax-only
+      - name: Verify BTNCAD and Tutorial 8 notebooks static hygiene (JSON, banned tokens, no top-level const)
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, sys
+          sys.path.insert(0, "scripts")
+          import test_notebooks as tn
+          targets = sorted(pathlib.Path("book/tutorial-8").glob("*.ipynb")) + [
+              pathlib.Path("tutorials/multiscale_btncad/runMM_tutorial.ipynb")
+          ]
+          assert len(targets) == 3, f"Expected 3 notebooks, found {targets}"
+          for nb_path in targets:
+              nb = json.loads(nb_path.read_text())
+              code_cells = ["".join(c["source"]) for c in nb["cells"] if c.get("cell_type") == "code"]
+              bad = tn.check_banned_imports(str(nb_path), code_cells)
+              assert not bad, "\n".join(bad)
+          PY
 
   # NOTE: Full end-to-end Julia + Python notebook execution inside the exact production Docker
   # container runs on the self-hosted runner on 139.184.169.98 via

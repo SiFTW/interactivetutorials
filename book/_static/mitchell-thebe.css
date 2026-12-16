@@ -211,15 +211,31 @@ html[data-theme="dark"] .mitchell-btn-secondary {
   cursor: wait;
 }
 
-.mitchell-header-live-btn {
+.mitchell-btn-present {
+  background-color: #0f766e;
+  color: #ffffff !important;
+  border-color: #0f766e;
+}
+
+.mitchell-btn-present:hover {
+  background-color: #115e59;
+}
+
+.mitchell-header-live-btn,
+.mitchell-header-present-btn {
   display: inline-flex !important;
   align-items: center;
   gap: 0.32rem;
-  background-color: #0284c7 !important;
   color: #ffffff !important;
   border-radius: 6px !important;
   font-weight: 600 !important;
   margin-right: 0.35rem;
+  border: none !important;
+  cursor: pointer;
+}
+
+.mitchell-header-live-btn {
+  background-color: #0284c7 !important;
 }
 
 .mitchell-header-live-btn:hover:not(:disabled) {
@@ -228,6 +244,48 @@ html[data-theme="dark"] .mitchell-btn-secondary {
 
 .mitchell-header-live-btn.is-ready {
   background-color: #15803d !important;
+}
+
+.mitchell-header-present-btn {
+  background-color: #0f766e !important;
+}
+
+.mitchell-header-present-btn:hover {
+  background-color: #115e59 !important;
+}
+
+/* Hide raw metadata target markers unless explicitly marked data-inline */
+.mitchell-lab-target:not([data-inline]),
+.mitchell-lab-target:empty {
+  display: none !important;
+}
+
+/* Inline JupyterLab launch buttons inside markdown or notebook HTML blocks */
+.mitchell-open-lab-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.95rem;
+  border-radius: 8px;
+  border: 1px solid #0284c7;
+  background-color: #0284c7;
+  color: #ffffff !important;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none !important;
+  box-shadow: 0 2px 6px rgba(2, 132, 199, 0.22);
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.mitchell-open-lab-inline:hover:not(:disabled) {
+  background-color: #0369a1;
+  transform: translateY(-1px);
+}
+
+.mitchell-open-lab-inline:disabled {
+  opacity: 0.72;
+  cursor: wait;
 }
 
 @keyframes mitchell-spin {
@@ -451,4 +509,228 @@ html[data-theme="dark"] .mitchell-veil-hint {
 .jp-OutputArea-output svg {
   max-width: 100%;
   height: auto;
+}
+
+/* ==========================================================================
+   Classroom Presentation Mode (Slide View with Live Cells & Lab Launcher)
+   ========================================================================== */
+html.mitchell-present-mode,
+html.mitchell-present-mode body {
+  background: #f1f5f9 !important;
+  overflow-x: hidden;
+}
+
+html[data-theme="dark"].mitchell-present-mode,
+html[data-theme="dark"].mitchell-present-mode body {
+  background: #020617 !important;
+}
+
+html.mitchell-present-mode .bd-sidebar-primary,
+html.mitchell-present-mode #pst-primary-sidebar,
+html.mitchell-present-mode .bd-sidebar-secondary,
+html.mitchell-present-mode #pst-secondary-sidebar,
+html.mitchell-present-mode .bd-header,
+html.mitchell-present-mode .bd-header-article,
+html.mitchell-present-mode .bd-footer-article,
+html.mitchell-present-mode .bd-footer-content,
+html.mitchell-present-mode .prev-next-area,
+html.mitchell-present-mode #pst-back-to-top {
+  display: none !important;
+}
+
+html.mitchell-present-mode .bd-container,
+html.mitchell-present-mode .bd-container__inner,
+html.mitchell-present-mode .bd-main,
+html.mitchell-present-mode .bd-content,
+html.mitchell-present-mode .bd-article-container {
+  max-width: 100% !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html.mitchell-present-mode article.bd-article {
+  max-width: 1140px !important;
+  width: min(94vw, 1140px) !important;
+  min-height: calc(100vh - 7.5rem);
+  margin: 1.1rem auto 5.2rem auto !important;
+  padding: 2rem 2.75rem 2.5rem 2.75rem !important;
+  background: #fffdf7 !important;
+  color: #0f172a;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.1);
+  font-size: 1.18rem !important;
+  line-height: 1.6 !important;
+}
+
+html[data-theme="dark"].mitchell-present-mode article.bd-article {
+  background: #0f172a !important;
+  color: #e2e8f0;
+  border-color: #334155;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+}
+
+html.mitchell-present-mode article.bd-article h1 {
+  font-size: 2.45rem !important;
+  color: #0f172a;
+  margin-bottom: 1.2rem;
+  border-bottom: 3px solid #0f766e;
+  padding-bottom: 0.5rem;
+}
+
+html[data-theme="dark"].mitchell-present-mode article.bd-article h1 {
+  color: #f8fafc;
+  border-bottom-color: #14b8a6;
+}
+
+html.mitchell-present-mode article.bd-article h2 {
+  font-size: 2rem !important;
+  color: #0f172a;
+  margin-top: 0 !important;
+  margin-bottom: 1.1rem;
+  border-bottom: 2px solid #cbd5e1;
+  padding-bottom: 0.45rem;
+}
+
+html[data-theme="dark"].mitchell-present-mode article.bd-article h2 {
+  color: #f1f5f9;
+  border-bottom-color: #334155;
+}
+
+html.mitchell-present-mode article.bd-article h3 {
+  font-size: 1.4rem !important;
+  color: #1e293b;
+}
+
+html[data-theme="dark"].mitchell-present-mode article.bd-article h3 {
+  color: #e2e8f0;
+}
+
+html.mitchell-present-mode article.bd-article li {
+  margin-bottom: 0.45rem;
+}
+
+html.mitchell-present-mode article.bd-article img,
+html.mitchell-present-mode article.bd-article svg:not(.mitchell-icon) {
+  max-height: 52vh;
+  max-width: 100%;
+  width: auto;
+  display: block;
+  margin: 0.75rem auto;
+}
+
+html.mitchell-present-mode .mitchell-live-toolbar {
+  position: static;
+  margin: 0 0 1.25rem 0;
+  padding: 0.5rem 0.85rem;
+  background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+}
+
+html[data-theme="dark"].mitchell-present-mode .mitchell-live-toolbar {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  border-color: #334155;
+}
+
+/* Keep the toolbar visible in Present Mode when it has code cells OR a JupyterLab launcher;
+   only hide it on plain reading pages (.mitchell-toolbar-nocode). */
+html.mitchell-present-mode .mitchell-live-toolbar.mitchell-toolbar-nocode,
+html.mitchell-present-mode #mitchell-present-btn {
+  display: none !important;
+}
+
+html.mitchell-present-mode .mitchell-slide-hidden {
+  display: none !important;
+}
+
+html.mitchell-present-mode .thebe-cell .CodeMirror,
+html.mitchell-present-mode .thebelab-cell .CodeMirror {
+  font-size: 1rem;
+}
+
+/* Floating bottom Presenter Control Bar */
+#mitchell-present-bar {
+  display: none;
+  position: fixed;
+  left: 50%;
+  bottom: 1rem;
+  transform: translateX(-50%);
+  z-index: 1100;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.94);
+  color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.35);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  max-width: 96vw;
+  flex-wrap: nowrap;
+}
+
+html.mitchell-present-mode #mitchell-present-bar {
+  display: flex;
+}
+
+#mitchell-present-bar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: rgba(255, 255, 255, 0.12);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  padding: 0.36rem 0.82rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease;
+}
+
+#mitchell-present-bar button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+#mitchell-present-bar button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+#mitchell-present-bar .mitchell-present-exit {
+  background: #dc2626;
+  border-color: #ef4444;
+}
+
+#mitchell-present-bar .mitchell-present-exit:hover {
+  background: #b91c1c;
+}
+
+#mitchell-present-select {
+  background: rgba(255, 255, 255, 0.12);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  max-width: 280px;
+  cursor: pointer;
+}
+
+#mitchell-present-select option {
+  color: #0f172a;
+  background: #ffffff;
+}
+
+@media (max-width: 768px) {
+  html.mitchell-present-mode article.bd-article {
+    padding: 1.25rem 1.25rem 2rem 1.25rem !important;
+    font-size: 1rem !important;
+  }
+  #mitchell-present-select {
+    max-width: 140px;
+  }
 }

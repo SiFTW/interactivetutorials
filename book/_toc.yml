@@ -34,3 +34,19 @@ parts:
     chapters:
       - file: tutorial-7/01-patient-avatars-and-6h-biomarkers
       - file: tutorial-7/02-predicting-clinical-survival-figures4-5
+  - caption: "Tutorial 8: Julia Building Blocks for Multiscale Models"
+    chapters:
+      - file: tutorial-8/01-arrays-push-dicts-and-dataframes
+      - file: tutorial-8/02-structs-files-and-parallel-processing
+  - caption: "Tutorial 9: Understanding the BTNCAD Multiscale Architecture (Cells 1–11)"
+    chapters:
+      - file: tutorial-9/01-notebook-layout-and-parameters
+      - file: tutorial-9/02-inputs-combining-and-compiling-btncad
+  - caption: "Tutorial 10: The Multiscale Simulation Engine & First Run (Cells 12–29)"
+    chapters:
+      - file: tutorial-10/01-cell-struct-callbacks-and-steady-state
+      - file: tutorial-10/02-parallel-engine-running-and-plotting
+  - caption: "Tutorial 11: Perturbation Assignments & Patient Modelling (Cell 30)"
+    chapters:
+      - file: tutorial-11/01-assignments-stimuli-and-mutations
+      - file: tutorial-11/02-assignments-drugs-and-patient-modelling
