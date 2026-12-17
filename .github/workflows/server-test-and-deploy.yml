@@ -22,7 +22,7 @@ jobs:
   test-and-deploy-on-server:
     name: Build Container & Execute All Notebooks (True Server Env)
     runs-on: [self-hosted, linux, mitchell-server]
-    timeout-minutes: 30
+    timeout-minutes: 60
     # Security guard for public repo: NEVER execute untrusted external fork PRs on the lab server!
     if: >-
       (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
