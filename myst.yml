@@ -60,6 +60,22 @@ project:
       children:
         - file: book/tutorial-7/01-patient-avatars-and-6h-biomarkers.ipynb
         - file: book/tutorial-7/02-predicting-clinical-survival-figures4-5.ipynb
+    - title: "Tutorial 8: Julia Building Blocks for Multiscale Models"
+      children:
+        - file: book/tutorial-8/01-arrays-push-dicts-and-dataframes.ipynb
+        - file: book/tutorial-8/02-structs-files-and-parallel-processing.ipynb
+    - title: "Tutorial 9: Understanding the BTNCAD Multiscale Architecture (Cells 1–11)"
+      children:
+        - file: book/tutorial-9/01-notebook-layout-and-parameters.md
+        - file: book/tutorial-9/02-inputs-combining-and-compiling-btncad.md
+    - title: "Tutorial 10: The Multiscale Simulation Engine & First Run (Cells 12–29)"
+      children:
+        - file: book/tutorial-10/01-cell-struct-callbacks-and-steady-state.md
+        - file: book/tutorial-10/02-parallel-engine-running-and-plotting.md
+    - title: "Tutorial 11: Perturbation Assignments & Patient Modelling (Cell 30)"
+      children:
+        - file: book/tutorial-11/01-assignments-stimuli-and-mutations.md
+        - file: book/tutorial-11/02-assignments-drugs-and-patient-modelling.md
 
 site:
   template: book-theme

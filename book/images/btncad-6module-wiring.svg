@@ -1,0 +1,247 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 515" role="img" aria-label="Wiring diagram of the 6 BTNCAD modules (TLR, BCR, NFkB-new, cellCycle, apoptosis-new, differentiation) joined by linking2023 with TLR, BCR, NIK inputs and A20/Blimp1 feedback">
+  <defs>
+    <marker id="arr-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#334155"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0d9488"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#dc2626"/>
+    </marker>
+    <marker id="inhib-red" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <line x1="6" y1="1" x2="6" y2="9" stroke="#dc2626" stroke-width="2.2"/>
+    </marker>
+    <marker id="inhib-amber" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <line x1="6" y1="1" x2="6" y2="9" stroke="#b45309" stroke-width="2.2"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="515" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+
+  <text x="480" y="32" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="700" fill="#0f172a">
+    The 6-Module BTNCAD Architecture Joined by linking2023
+  </text>
+  <text x="480" y="52" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" fill="#475569">
+    TLR, BCR, NFkB-new, cellCycle, apoptosis-new &amp; differentiation wired with 3 time-dependent inputs
+  </text>
+
+  <!-- A20 Negative Feedback routed cleanly in top corridor -->
+  <path d="M 308 102 L 308 75 L 100 75 L 100 90" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#inhib-red)"/>
+  <text x="204" y="69" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#b91c1c">
+    A20 negative feedback ⊣ upstream IKK (TLR &amp; BCR)
+  </text>
+
+  <!-- Column 1 (x=14..186, width=172): 3 Time-Dependent Inputs & Receptor Modules -->
+  <!-- Module 1: TLR -->
+  <rect x="14" y="94" width="172" height="98" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+  <text x="100" y="116" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="700" fill="#0f766e">
+    1. TLR Module
+  </text>
+  <text x="100" y="135" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" fill="#115e59">
+    Input 1: TLR(t)
+  </text>
+  <text x="100" y="154" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#0f172a">
+    MYD88 / TRIF → TRAF6
+  </text>
+  <text x="100" y="173" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#334155">
+    → Canonical IKK
+  </text>
+
+  <!-- Module 2: BCR -->
+  <rect x="14" y="204" width="172" height="98" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="100" y="226" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="700" fill="#1d4ed8">
+    2. BCR Module
+  </text>
+  <text x="100" y="245" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" fill="#1e40af">
+    Input 2: BCR(t)
+  </text>
+  <text x="100" y="264" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#0f172a">
+    SYK / BTK → CBM
+  </text>
+  <text x="100" y="283" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#334155">
+    → TAK1 → IKK
+  </text>
+
+  <!-- Input 3: NIK -->
+  <rect x="14" y="314" width="172" height="76" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+  <text x="100" y="336" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="700" fill="#b45309">
+    Input 3: NIK(t)
+  </text>
+  <text x="100" y="355" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#0f172a">
+    Non-canonical input
+  </text>
+  <text x="100" y="373" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#78350f">
+    p100 → RelB:p52
+  </text>
+
+  <!-- Column 2 (x=206..410, width=204): Module 3 NFkB-new -->
+  <rect x="206" y="102" width="204" height="288" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="308" y="126" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="700" fill="#1e40af">
+    3. NFkB-new Module
+  </text>
+  <text x="308" y="145" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#334155">
+    Canonical &amp; Non-Canonical
+  </text>
+  <text x="308" y="168" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#0f172a">
+    IKK / NIK → IκBα, β, ε, δ
+  </text>
+  <text x="308" y="191" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" fill="#1e3a8a">
+    Nuclear NF-κB Dimers:
+  </text>
+  <text x="308" y="210" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#0f172a">
+    RelA:p50 · cRel:p50
+  </text>
+  <text x="308" y="227" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#0f172a">
+    RelB:p52
+  </text>
+
+  <!-- A20 sub-card inside NFkB-new (width=176 -> minHPad >= 25px) -->
+  <rect x="220" y="246" width="176" height="68" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="308" y="267" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" font-weight="700" fill="#b91c1c">
+    A20 Feedback Loop
+  </text>
+  <text x="308" y="285" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#1e293b">
+    NF-κB induces A20
+  </text>
+  <text x="308" y="301" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#991b1b">
+    Dampens IKK pulse
+  </text>
+
+  <text x="308" y="339" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#334155">
+    Drives target transcription
+  </text>
+  <text x="308" y="357" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#334155">
+    via linking2023 adapter
+  </text>
+
+  <!-- Column 3 (x=430..632, width=202): linking2023 Hub -->
+  <rect x="430" y="92" width="202" height="314" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="2" stroke-dasharray="6,4"/>
+  <text x="531" y="116" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="700" fill="#334155">
+    linking2023 Module
+  </text>
+  <text x="531" y="133" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#64748b">
+    Joins all 6 modules
+  </text>
+
+  <rect x="443" y="146" width="176" height="60" rx="7" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.5"/>
+  <text x="531" y="167" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" fill="#6b21a8">
+    cMyc &amp; CycD
+  </text>
+  <text x="531" y="184" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#581c87">
+    cMyct → cMyc
+  </text>
+  <text x="531" y="199" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#581c87">
+    Cycdt → CycD
+  </text>
+
+  <rect x="443" y="218" width="176" height="64" rx="7" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="531" y="239" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" fill="#991b1b">
+    Bcl2 · BclxL · Mcl1
+  </text>
+  <text x="531" y="256" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#7f1d1d">
+    NF-κB survival targets
+  </text>
+  <text x="531" y="272" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#7f1d1d">
+    Block MOMP activation
+  </text>
+
+  <rect x="443" y="294" width="176" height="64" rx="7" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="531" y="315" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" fill="#92400e">
+    IRF4 &amp; Blimp1
+  </text>
+  <text x="531" y="332" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#78350f">
+    IRF4 induction
+  </text>
+  <text x="531" y="348" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#78350f">
+    Blimp1 ⊣ tcRel
+  </text>
+
+  <text x="531" y="379" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.2" fill="#475569">
+    Also links BCR+TLR IKK
+  </text>
+  <text x="531" y="394" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.2" fill="#475569">
+    &amp; A20 cross-inhibition
+  </text>
+
+  <!-- Column 4 (x=652..946, width=294): Downstream Fate Modules 4, 5, 6 -->
+  <!-- Module 4: cellCycle -->
+  <rect x="652" y="92" width="294" height="96" rx="10" fill="#faf5ff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="799" y="115" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="700" fill="#6d28d9">
+    4. cellCycle Module
+  </text>
+  <text x="799" y="135" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#1e293b">
+    cMyc &amp; CycD → Rb / E2F / p27
+  </text>
+  <text x="799" y="154" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#5b21b6">
+    Mass growth &amp; G1/S/G2/M progression
+  </text>
+  <text x="799" y="174" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#7c3aed">
+    Trigger: Cdh1 ≥ 0.2 &amp; Mass ≥ 1 (Divide)
+  </text>
+
+  <!-- Module 5: apoptosis-new -->
+  <rect x="652" y="202" width="294" height="96" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <text x="799" y="225" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="700" fill="#b91c1c">
+    5. apoptosis-new Module
+  </text>
+  <text x="799" y="245" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#1e293b">
+    Bcl2, BclxL, Mcl1 ⊣ Bax/Bak (MOMP)
+  </text>
+  <text x="799" y="264" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#991b1b">
+    cSmac / cCytoC → Caspase-3 cascade
+  </text>
+  <text x="799" y="284" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#dc2626">
+    Trigger: CPARP ≥ 2500 (Apoptosis)
+  </text>
+
+  <!-- Module 6: differentiation -->
+  <rect x="652" y="312" width="294" height="96" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+  <text x="799" y="335" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="700" fill="#b45309">
+    6. differentiation Module
+  </text>
+  <text x="799" y="355" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#1e293b">
+    IRF4 → Blimp1 ⊣ Bcl6 &amp; Pax5
+  </text>
+  <text x="799" y="374" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#92400e">
+    Bcl6 ⊣ Blimp1 (GC vs Plasma bistability)
+  </text>
+  <text x="799" y="394" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#b45309">
+    Blimp1 represses tcRel transcription
+  </text>
+
+  <!-- Upstream -> NFkB-new arrows -->
+  <path d="M 186 143 L 196 143 L 196 166 L 202 166" fill="none" stroke="#0d9488" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+  <path d="M 186 253 L 196 253 L 196 214 L 202 214" fill="none" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+  <line x1="186" y1="352" x2="202" y2="352" stroke="#d97706" stroke-width="2.2" marker-end="url(#arr-amber)"/>
+
+  <!-- NFkB-new -> linking2023 arrows -->
+  <line x1="410" y1="176" x2="439" y2="176" stroke="#7c3aed" stroke-width="2" marker-end="url(#arr-purple)"/>
+  <line x1="410" y1="250" x2="439" y2="250" stroke="#dc2626" stroke-width="2" marker-end="url(#arr-red)"/>
+  <line x1="410" y1="326" x2="439" y2="326" stroke="#334155" stroke-width="2" marker-end="url(#arr-dark)"/>
+
+  <!-- linking2023 -> Downstream Modules -->
+  <line x1="619" y1="176" x2="648" y2="142" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#arr-purple)"/>
+  <line x1="619" y1="250" x2="648" y2="250" stroke="#dc2626" stroke-width="2.2" marker-end="url(#inhib-red)"/>
+  <line x1="619" y1="326" x2="648" y2="358" stroke="#334155" stroke-width="2.2" marker-end="url(#arr-dark)"/>
+
+  <!-- Blimp1 feedback cleanly routed below modules -->
+  <path d="M 799 408 L 799 434 L 308 434 L 308 394" fill="none" stroke="#b45309" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#inhib-amber)"/>
+  <text x="554" y="452" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="600" fill="#92400e">
+    Blimp1 ⊣ tcRel feedback to NFkB-new (opposed by Bcl6)
+  </text>
+
+  <!-- Bottom summary -->
+  <text x="480" y="492" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" fill="#475569">
+    6 Modules: TLR · BCR · NFkB-new · cellCycle · apoptosis-new · differentiation + linking2023 (3 inputs: TLR, BCR, NIK)
+  </text>
+</svg>

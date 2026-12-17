@@ -118,6 +118,7 @@ COPY --chown=${NB_USER}:${NB_USER} tutorials/apoptosis/ /home/${NB_USER}/work/ap
 COPY --chown=${NB_USER}:${NB_USER} tutorials/cellCycle/ /home/${NB_USER}/work/cellCycle/
 COPY --chown=${NB_USER}:${NB_USER} tutorials/multiscale/ /home/${NB_USER}/work/multiscale/
 COPY --chown=${NB_USER}:${NB_USER} tutorials/vareli_microenvironment/ /home/${NB_USER}/work/vareli_microenvironment/
+COPY --chown=${NB_USER}:${NB_USER} tutorials/multiscale_btncad/ /home/${NB_USER}/work/multiscale_btncad/
 
 USER ${NB_USER}
 WORKDIR /home/${NB_USER}/work

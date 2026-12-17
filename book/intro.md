@@ -56,6 +56,17 @@ Each reader gets a **fresh, isolated workspace** containing all the starter mode
 1. **[Patient Virtual Avatars & 6-Hour Biomarkers (Norris *et al.* Figure 3)](./tutorial-7/01-patient-avatars-and-6h-biomarkers.ipynb)** — Map real DLBCL sequencing data (`patientData.csv` and `muts2ParamsNEW.csv`) directly into individual virtual B-cell avatars, see how upstream NF-κB mutations mimic both MYC and BCL2, stratify 12 real patients by 6-hour `Cdh1`, `cSmac`, and `cCytoC`, and test personalised targeted drugs.
 2. **[From 6-Hour Simulations to 10-Year Clinical Survival (Norris *et al.* Figures 4 & 5)](./tutorial-7/02-predicting-clinical-survival-figures4-5.ipynb)** — Build Kaplan–Meier survival curves and log-rank tests from first principles in Julia across **466 real DLBCL patients** (Discovery Cohort C1 and Validation Cohort C2), and combine `AAPP` signalling with genetic clusters and clinical IPI to stratify long-term prognosis.
 
+## What you will learn in Tutorials 8–11 (BTNCAD Multiscale Transition)
+
+1. **[Tutorial 8: Julia Building Blocks for Multiscale Models](./tutorial-8/01-arrays-push-dicts-and-dataframes.ipynb)** — Transition from hidden helper code to reading real Julia model notebooks: vectors and `push!`, `deepcopy`, dictionaries, `DataFrames`, custom `mutable struct` types, disk queues (`Serialization`), and `Base.Threads` locking.
+2. **[Tutorial 9: Understanding the BTNCAD Multiscale Architecture (Cells 1–11)](./tutorial-9/01-notebook-layout-and-parameters.md)** — Walk cell-by-cell in **Present Slides** mode while opening `runMM_tutorial.ipynb` in **JupyterLab**, covering notebook layout, variability sampling, time-dependent ligand inputs, and combining the 6 BTNCAD modules into generated Julia ODEs.
+3. **[Tutorial 10: The Multiscale Simulation Engine & First Run (Cells 12–29)](./tutorial-10/01-cell-struct-callbacks-and-steady-state.md)** — Trace how individual virtual B cells divide or undergo apoptosis via `Cdh1`/`CPARP` callbacks, run 24-hour steady-state burn-ins, execute across worker threads, and generate lineage trees and species time courses.
+4. **[Tutorial 11: Perturbation Assignments & Patient Modelling (Cell 30)](./tutorial-11/01-assignments-stimuli-and-mutations.md)** — Design and run experiments altering stimuli, double-hit lymphoma mutations, A20 loss, targeted drugs (Venetoclax, IKKi, BTKi), and patient mutations translated from clinical sequencing profiles.
+
+:::{tip} Using Present Slides and JupyterLab in Tutorials 8–11
+Every page includes a **Present Slides** button in the top toolbar to step cleanly through concepts one slide at a time (use `←` / `→` arrow keys). At the bottom of Tutorial 8.2, click the inline **Open `runMM_tutorial.ipynb` in JupyterLab** button—and across Tutorials 9–11, use either the top toolbar or inline buttons—to run the real multiscale notebook side-by-side.
+:::
+
 :::{note} Want to follow along on your own machine or the lab JupyterHub?
 Every notebook page can also be downloaded as a `.ipynb` file (or opened from the [GitHub repository](https://github.com/SiFTW/interactivetutorials)). When you transition from these tutorials to full-scale lab research, see the [Mitchell Lab Handbook](https://docs.mitchell.science/) for connecting to our research compute servers.
 :::
