@@ -357,6 +357,9 @@
           <div class="start-row">
             <a href="${escHtml(startTarget)}" class="cta big" id="start-btn">Start ${store.lastPart ? "where you left off" : ""} →</a>
           </div>
+          <p class="home-credit">
+            Tutorial content, models &amp; compute servers by the <strong>Mitchell Lab</strong> (Brighton and Sussex Medical School) · Tutorial design by <strong>Ibrahim Amro</strong>.
+          </p>
         </main>
         <section class="home-section" style="padding-top:10px">
           <h2>All Modules (${DATA.tutorials.length})</h2>
