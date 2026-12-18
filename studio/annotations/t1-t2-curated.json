@@ -1,0 +1,956 @@
+{
+  "t1p1": {
+    "tutorial": 1,
+    "part": 1,
+    "title": "Running the Toy Model",
+    "notebook": "01-running-the-toy-model.ipynb",
+    "steps": [
+      {
+        "title": "Running the Toy Model",
+        "html": "<p>The goal of this tutorial is to get you up to speed with our computational modelling approach in <strong>Julia</strong> as fast as possible — running live code right here in your browser!</p>\n<h2>The biological system</h2>\n<p>The first model we will build and simulate is a <strong>Toy Model</strong> representing a simple biochemical pathway with <strong>3 biomolecular species</strong> (think of them as three proteins named <strong>A</strong>, <strong>B</strong>, and <strong>C</strong>) and <strong>4 biochemical reactions</strong> (each arrow is one reaction):</p>\n<p><figure><img src=\"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3NjAgMTcwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlRveSBNb2RlbCBiaW9jaGVtaWNhbCByZWFjdGlvbiBuZXR3b3JrOiBleHByZXNzaW9uIG9mIEEsIGNvbnZlcnNpb24gb2YgQSB0byBCLCBjb252ZXJzaW9uIG9mIEIgdG8gQywgYW5kIGRlZ3JhZGF0aW9uIG9mIEMiPgogIDxkZWZzPgogICAgPG1hcmtlciBpZD0iYXJyb3ciIHZpZXdCb3g9IjAgMCAxMCAxMCIgcmVmWD0iOC41IiByZWZZPSI1IiBtYXJrZXJXaWR0aD0iNyIgbWFya2VySGVpZ2h0PSI3IiBvcmllbnQ9ImF1dG8tc3RhcnQtcmV2ZXJzZSI+CiAgICAgIDxwYXRoIGQ9Ik0gMCAxLjUgTCA5IDUgTCAwIDguNSB6IiBmaWxsPSIjMzM0MTU1Ii8+CiAgICA8L21hcmtlcj4KICAgIDxmaWx0ZXIgaWQ9InNoYWRvdyIgeD0iLTEwJSIgeT0iLTEwJSIgd2lkdGg9IjEyMCUiIGhlaWdodD0iMTMwJSI+CiAgICAgIDxmZURyb3BTaGFkb3cgZHg9IjAiIGR5PSIyIiBzdGREZXZpYXRpb249IjMiIGZsb29kLWNvbG9yPSIjMGYxNzJhIiBmbG9vZC1vcGFjaXR5PSIwLjEwIi8+CiAgICA8L2ZpbHRlcj4KICA8L2RlZnM+CgogIDwhLS0gQ2xlYW4gbGlnaHQgY2FudmFzIHNvIGRpYWdyYW0gcmVhZHMgY3Jpc3BseSBpbiBib3RoIGxpZ2h0IGFuZCBkYXJrIGJvb2sgdGhlbWVzIC0tPgogIDxyZWN0IHg9IjQiIHk9IjQiIHdpZHRoPSI3NTIiIGhlaWdodD0iMTYyIiByeD0iMTQiIGZpbGw9IiNmOGZhZmMiIHN0cm9rZT0iI2UyZThmMCIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KCiAgPCEtLSBFbXB0eSBzb3VyY2Ugc3ltYm9sIChzeW50aGVzaXMgZnJvbSBub3RoaW5nKSAtLT4KICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MiwgODUpIiBzdHJva2U9IiM2NDc0OGIiIHN0cm9rZS13aWR0aD0iMiIgZmlsbD0ibm9uZSI+CiAgICA8Y2lyY2xlIGN4PSIwIiBjeT0iMCIgcj0iMTQiLz4KICAgIDxsaW5lIHgxPSItMTEiIHkxPSIxMSIgeDI9IjExIiB5Mj0iLTExIi8+CiAgPC9nPgogIDx0ZXh0IHg9IjUyIiB5PSIxMjIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIC1hcHBsZS1zeXN0ZW0sIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM2NDc0OGIiPlN5bnRoZXNpczwvdGV4dD4KCiAgPCEtLSBBcnJvdyAxOiAtPiBBIC0tPgogIDxsaW5lIHgxPSI3MiIgeTE9Ijg1IiB4Mj0iMTU2IiB5Mj0iODUiIHN0cm9rZT0iIzMzNDE1NSIgc3Ryb2tlLXdpZHRoPSIyLjUiIG1hcmtlci1lbmQ9InVybCgjYXJyb3cpIi8+CiAgPHRleHQgeD0iMTE0IiB5PSI2NCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9InVpLW1vbm9zcGFjZSwgU0ZNb25vLVJlZ3VsYXIsIG1vbm9zcGFjZSIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iIzBmNzY2ZSI+azFfQWV4cCA9IDE8L3RleHQ+CiAgPHRleHQgeD0iMTE0IiB5PSIxMDYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIC1hcHBsZS1zeXN0ZW0sIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM2NDc0OGIiPlJlYWN0aW9uIDE8L3RleHQ+CgogIDwhLS0gU3BlY2llcyBBIC0tPgogIDxnIGZpbHRlcj0idXJsKCNzaGFkb3cpIj4KICAgIDxyZWN0IHg9IjE2NCIgeT0iNTMiIHdpZHRoPSI4NCIgaGVpZ2h0PSI2NCIgcng9IjEyIiBmaWxsPSIjMGVhNWU5IiBzdHJva2U9IiMwMjg0YzciIHN0cm9rZS13aWR0aD0iMiIvPgogIDwvZz4KICA8dGV4dCB4PSIyMDYiIHk9IjkzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCAtYXBwbGUtc3lzdGVtLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjI4IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjZmZmZmZmIj5BPC90ZXh0PgoKICA8IS0tIEFycm93IDI6IEEgLT4gQiAtLT4KICA8bGluZSB4MT0iMjU0IiB5MT0iODUiIHgyPSIzMzgiIHkyPSI4NSIgc3Ryb2tlPSIjMzM0MTU1IiBzdHJva2Utd2lkdGg9IjIuNSIgbWFya2VyLWVuZD0idXJsKCNhcnJvdykiLz4KICA8dGV4dCB4PSIyOTYiIHk9IjY0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0idWktbW9ub3NwYWNlLCBTRk1vbm8tUmVndWxhciwgbW9ub3NwYWNlIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNjAwIiBmaWxsPSIjMDM2OWExIj5rMV9BdG9CID0gMjwvdGV4dD4KICA8dGV4dCB4PSIyOTYiIHk9IjEwNiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgLWFwcGxlLXN5c3RlbSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzY0NzQ4YiI+UmVhY3Rpb24gMjwvdGV4dD4KCiAgPCEtLSBTcGVjaWVzIEIgLS0+CiAgPGcgZmlsdGVyPSJ1cmwoI3NoYWRvdykiPgogICAgPHJlY3QgeD0iMzQ2IiB5PSI1MyIgd2lkdGg9Ijg0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiM4YjVjZjYiIHN0cm9rZT0iIzdjM2FlZCIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPC9nPgogIDx0ZXh0IHg9IjM4OCIgeT0iOTMiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIC1hcHBsZS1zeXN0ZW0sIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjgiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZmZmZmYiPkI8L3RleHQ+CgogIDwhLS0gQXJyb3cgMzogQiAtPiBDIC0tPgogIDxsaW5lIHgxPSI0MzYiIHkxPSI4NSIgeDI9IjUyMCIgeTI9Ijg1IiBzdHJva2U9IiMzMzQxNTUiIHN0cm9rZS13aWR0aD0iMi41IiBtYXJrZXItZW5kPSJ1cmwoI2Fycm93KSIvPgogIDx0ZXh0IHg9IjQ3OCIgeT0iNjQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJ1aS1tb25vc3BhY2UsIFNGTW9uby1SZWd1bGFyLCBtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTIiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiM2ZDI4ZDkiPmsxX0J0b0MgPSAzPC90ZXh0PgogIDx0ZXh0IHg9IjQ3OCIgeT0iMTA2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCAtYXBwbGUtc3lzdGVtLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmaWxsPSIjNjQ3NDhiIj5SZWFjdGlvbiAzPC90ZXh0PgoKICA8IS0tIFNwZWNpZXMgQyAtLT4KICA8ZyBmaWx0ZXI9InVybCgjc2hhZG93KSI+CiAgICA8cmVjdCB4PSI1MjgiIHk9IjUzIiB3aWR0aD0iODQiIGhlaWdodD0iNjQiIHJ4PSIxMiIgZmlsbD0iI2Y1OWUwYiIgc3Ryb2tlPSIjZDk3NzA2IiBzdHJva2Utd2lkdGg9IjIiLz4KICA8L2c+CiAgPHRleHQgeD0iNTcwIiB5PSI5MyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgLWFwcGxlLXN5c3RlbSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyOCIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI2ZmZmZmZiI+QzwvdGV4dD4KCiAgPCEtLSBBcnJvdyA0OiBDIC0+IG5vdGhpbmcgLS0+CiAgPGxpbmUgeDE9IjYxOCIgeTE9Ijg1IiB4Mj0iNjg2IiB5Mj0iODUiIHN0cm9rZT0iIzMzNDE1NSIgc3Ryb2tlLXdpZHRoPSIyLjUiIG1hcmtlci1lbmQ9InVybCgjYXJyb3cpIi8+CiAgPHRleHQgeD0iNjUyIiB5PSI2NCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9InVpLW1vbm9zcGFjZSwgU0ZNb25vLVJlZ3VsYXIsIG1vbm9zcGFjZSIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iI2I0NTMwOSI+azFfQ2RlZyA9IDQ8L3RleHQ+CiAgPHRleHQgeD0iNjUyIiB5PSIxMDYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIC1hcHBsZS1zeXN0ZW0sIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM2NDc0OGIiPlJlYWN0aW9uIDQ8L3RleHQ+CgogIDwhLS0gRW1wdHkgc2luayBzeW1ib2wgKGRlZ3JhZGF0aW9uKSAtLT4KICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg3MTAsIDg1KSIgc3Ryb2tlPSIjNjQ3NDhiIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiPgogICAgPGNpcmNsZSBjeD0iMCIgY3k9IjAiIHI9IjE0Ii8+CiAgICA8bGluZSB4MT0iLTExIiB5MT0iMTEiIHgyPSIxMSIgeTI9Ii0xMSIvPgogIDwvZz4KICA8dGV4dCB4PSI3MTAiIHk9IjEyMiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgLWFwcGxlLXN5c3RlbSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzY0NzQ4YiI+RGVncmFkYXRpb248L3RleHQ+Cjwvc3ZnPgo=\" alt=\"Toy Model reaction network showing A expression, A to B, B to C, and C degradation\" loading=\"lazy\"><figcaption>The Toy Model: <strong>A</strong> is expressed, <strong>A</strong> turns into <strong>B</strong>, <strong>B</strong> turns into <strong>C</strong>, and <strong>C</strong> is degraded.</figcaption></figure></p>\n<div class=\"callout important\"><div class=\"callout-title\">Golden rule of biochemical ODE models</div><p>Notice that <strong>every species has an arrow going into it and an arrow coming out of it</strong>. This is almost always true of biological models — otherwise a protein&#39;s concentration would increase forever or decay away to nothing.</p>\n<p>If a model behaves strangely, always check that every biomolecule has a reaction that creates it and a reaction that removes or converts it!</p>\n</div>\n\n",
+        "target": null,
+        "comments": [],
+        "tokens": [],
+        "solutions": [],
+        "run": false,
+        "needs": null
+      },
+      {
+        "title": "Launch your live Julia workspace on Mitchell Lab servers",
+        "html": "<p>You do <strong>not</strong> need to install Julia, download ZIP files, or log in to an external server to run this tutorial.</p>\n<ol>\n<li>Click <strong>Connect</strong> in the top-right status bar — or simply press <strong>Run</strong> (or <strong>Shift + Enter</strong>) on any cell — to launch your own isolated Julia container on our Mitchell Lab compute pool (with automatic failover across JLP → Server 2 → Server 3).</li>\n<li>All starter files (<code>reactions.csv</code>, <code>parameters.csv</code>, <code>ratelaws.csv</code>, and <code>csv2model-multiscale.py</code>) live inside your container workspace — highlighted in the file browser on the right. Double-click any file to view or edit it.</li>\n<li>Step through the lesson with <strong>Next</strong>, and watch the golden spotlight track the matching code lines or generated files.</li>\n</ol>\n",
+        "target": {
+          "files": true
+        },
+        "comments": [],
+        "tokens": [],
+        "solutions": [],
+        "run": false,
+        "needs": null
+      },
+      {
+        "title": "Step 1: Define the model files and simulation time",
+        "html": "<p>Let&#39;s start by running the toy model to get a graph, and then we&#39;ll unpack what every line is doing.</p>\n<p>In the highlighted cell:</p>\n<ul>\n<li>The first three lines tell Julia where to find the three <strong>CSV files</strong> that define our model (<code>reactions.csv</code>, <code>ratelaws.csv</code>, and <code>parameters.csv</code>).</li>\n<li>The fourth line points to <code>csv2model-multiscale.py</code>, the Mitchell Lab script that translates those CSV tables into Julia ODE equations.</li>\n<li><code>thisModelName</code> sets the filename for the generated Julia model (<code>toyModel.jl</code>).</li>\n<li><code>maxTimeTC</code> sets how long we simulate the system: here, <strong>60 virtual minutes</strong>. (The code itself finishes in a fraction of a second!)</li>\n</ul>\n",
+        "target": {
+          "cell": 0,
+          "from": "reactionsFile",
+          "to": "maxTimeTC"
+        },
+        "comments": [
+          {
+            "at": "reactionsFile =",
+            "text": "the three CSV files that define the model"
+          },
+          {
+            "at": "locationOfCSV2Julia",
+            "text": "the lab script that turns those CSV tables into Julia ODEs"
+          },
+          {
+            "at": "thisModelName",
+            "text": "the filename for the generated Julia model"
+          },
+          {
+            "at": "maxTimeTC",
+            "text": "how long to simulate: 60 virtual minutes"
+          }
+        ],
+        "tokens": [],
+        "solutions": [],
+        "run": true,
+        "needs": null
+      },
+      {
+        "title": "Quick check",
+        "html": "<p><strong>Quick check:</strong> If you wanted to simulate a <strong>4-hour</strong> experiment, what would you change the last line (<code>maxTimeTC</code>) to?</p>\n<details class=\"drop hint\"><summary><span class=\"dot\"></span>Hint<svg class=\"chev\" width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" aria-hidden=\"true\"><path d=\"M4.5 2.5L8 6l-3.5 3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></summary><div class=\"drop-body\"><p><code>maxTimeTC</code> is measured in minutes, and there are 60 minutes in an hour.</p>\n</div></details>\n\n\n\n\n\n<details class=\"drop solution\"><summary><span class=\"dot\"></span>Reveal solution<svg class=\"chev\" width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" aria-hidden=\"true\"><path d=\"M4.5 2.5L8 6l-3.5 3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></summary><div class=\"drop-body\"><p>Change <code>maxTimeTC</code> from <code>60.0</code> to <code>240.0</code> — or even <code>maxTimeTC = 60.0 * 4</code>, since Julia happily does the arithmetic for you!</p>\n<div class=\"apply-row\"><button class=\"apply-btn\" data-apply=\"0\"></button><span class=\"apply-note\">Typed into the highlighted cell. You can undo it.</span></div>\n</div></details>\n\n",
+        "target": {
+          "cell": 0,
+          "from": "maxTimeTC",
+          "to": "maxTimeTC"
+        },
+        "comments": [
+          {
+            "at": "maxTimeTC",
+            "text": "a 4-hour experiment? this number is in minutes"
+          }
+        ],
+        "tokens": [
+          {
+            "at": "maxTimeTC",
+            "text": "60.0"
+          }
+        ],
+        "solutions": [
+          {
+            "label": "Put the solution in the notebook",
+            "patch": [
+              {
+                "find": "maxTimeTC = 60.0",
+                "replace": "maxTimeTC = 240.0  # or 60.0 * 4"
+              }
+            ]
+          }
+        ],
+        "run": false,
+        "needs": null
+      },
+      {
+        "title": "Step 2: Load the Julia packages (and meet code comments)",
+        "html": "<p>When setting up Julia on a brand-new computer, you install packages once using <code>Pkg.add(...)</code>. Here on our interactive tutorial server, <strong>all packages are already pre-installed and precompiled</strong> so you don&#39;t have to wait!</p>\n<p>In the highlighted cell, we have turned the installation commands into <strong>code comments</strong> by putting a <code>#</code> symbol in front of each line. In Julia, anything after <code>#</code> on a line is completely ignored by the computer — programmers use comments to leave notes to themselves or temporarily disable code without deleting it.</p>\n",
+        "target": {
+          "cell": 1,
+          "whole": true
+        },
+        "comments": [
+          {
+            "at": "# Packages are already",
+            "text": "lines starting with # are comments: Julia ignores them"
+          },
+          {
+            "at": "using DifferentialEquations",
+            "text": "load the packages (already installed, so this is instant)"
+          }
+        ],
+        "tokens": [],
+        "solutions": [],
+        "run": true,
+        "needs": null
+      },
+      {
+        "title": "Step 3: Build the Julia ODE model from CSV files",
+        "html": "<p>Now we combine our three CSV files into runnable Julia code using <code>CSV2Model</code>.</p>\n<p>Don&#39;t worry if this block looks a little dense — you will almost never need to edit it! Here is what it does:</p>\n<ol>\n<li><code>arguments</code> bundles the input/output filenames into a list (&quot;arguments&quot; is computer science speak for inputs/options passed to a program).</li>\n<li><code>cmd = ...</code> and <code>run(cmd)</code> invoke <code>csv2model-multiscale.py</code>, which reads <code>reactions.csv</code>, <code>parameters.csv</code>, and <code>ratelaws.csv</code> and automatically writes <code>toyModel.jl</code> and <code>variableNames.jl</code>.</li>\n<li><code>include(thisModelName)</code> and <code>include(&quot;variableNames.jl&quot;)</code> load the generated ODE function (<code>toyModel</code>) and species names (<code>syms</code>) into Julia.</li>\n</ol>\n<p>After you run it, watch the file browser: the two generated files appear in your workspace.</p>\n",
+        "target": {
+          "cell": 2,
+          "whole": true
+        },
+        "comments": [
+          {
+            "at": "arguments =",
+            "text": "1. bundle the input/output filenames into a list"
+          },
+          {
+            "at": "# Run CSV2Model",
+            "text": "2. run CSV2Model: it writes toyModel.jl and variableNames.jl"
+          },
+          {
+            "at": "# Load the generated",
+            "text": "3. load the model function (toyModel) and species names (syms)"
+          }
+        ],
+        "tokens": [],
+        "solutions": [],
+        "run": true,
+        "needs": null
+      },
+      {
+        "title": "Step 4: Solve the ODE system",
+        "html": "<p>This is where the numerical ODE solver takes over. Look closely at each of the four highlighted lines:</p>\n<ol>\n<li><code>y0 = [1.0, 0.0, 0.0]</code> defines the <strong>initial conditions</strong> (starting concentrations at time <math><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow></math>): <strong>1 nM of A</strong>, <strong>0 nM of B</strong>, and <strong>0 nM of C</strong>.</li>\n<li><code>f = ODEFunction(toyModel)</code> wraps our generated <code>toyModel</code> function so <code>DifferentialEquations.jl</code> knows how to treat it as an ODE system.</li>\n<li><code>prob = ODEProblem(f, y0, (0.0, maxTimeTC))</code> sets up the mathematical <strong>problem</strong> (think of &quot;problem&quot; as a <em>challenge</em>): <em>&quot;Simulate this system starting from <code>y0</code>, from time <code>0.0</code> to <code>maxTimeTC</code>.&quot;</em></li>\n<li><code>sol = solve(...)</code> actually runs the numerical ODE solver and stores the predicted time course in <code>sol</code>. (We won&#39;t worry about <code>abstol</code> and <code>reltol</code> for now — they control numerical accuracy.)</li>\n</ol>\n",
+        "target": {
+          "cell": 3,
+          "from": "y0 =",
+          "to": "sol ="
+        },
+        "comments": [
+          {
+            "at": "y0 =",
+            "text": "starting amounts at t = 0: A = 1 nM, B = 0 nM, C = 0 nM"
+          },
+          {
+            "at": "f = ODEFunction",
+            "text": "wrap toyModel so the solver knows it is an ODE system"
+          },
+          {
+            "at": "prob = ODEProblem",
+            "text": "the \"challenge\": start at y0, simulate from 0.0 to maxTimeTC"
+          },
+          {
+            "at": "sol = solve",
+            "text": "run the solver; saveat=1.0 keeps one point per minute"
+          }
+        ],
+        "tokens": [],
+        "solutions": [],
+        "run": true,
+        "needs": null
+      },
+      {
+        "title": "Step 5: Plot the results",
+        "html": "<p>No prizes for guessing what <code>plot(...)</code> does! We pass <code>label = permutedims(syms)</code> so the legend automatically displays our species names (<code>A</code>, <code>B</code>, <code>C</code>).</p>\n<div class=\"callout note\"><div class=\"callout-title\">After you run it</div><p>Congratulations — you just ran your first computational biology ODE model in Julia!</p>\n<p>Notice how <strong>A</strong> starts at <code>1.0 nM</code> and drops rapidly towards its steady state (<code>0.5 nM</code>), while <strong>B</strong> and <strong>C</strong> start at <code>0.0 nM</code>, rise as <strong>A</strong> feeds into them, and settle at <code>0.333 nM</code> and <code>0.25 nM</code> respectively.</p>\n</div>\n\n",
+        "target": {
+          "cell": 4,
+          "whole": true
+        },
+        "comments": [
+          {
+            "at": "label =",
+            "text": "legend names come from syms: A, B, C"
+          },
+          {
+            "at": "title =",
+            "text": "the graph appears in the Results panel, under this lesson"
+          }
+        ],
+        "tokens": [],
+        "solutions": [],
+        "run": true,
+        "needs": null
+      },
+      {
+        "title": "Challenge 1: Different initial conditions",
+        "html": "<p>For each challenge, we give you the <strong>original unmodified model code</strong>. Try editing the highlighted cell and running it with <strong>Shift + Enter</strong> — expand the <strong>Hint</strong> if you want a nudge, or <strong>Reveal Solution</strong> to see the full step-by-step answer!</p>\n<p>How can we solve the model where the concentration of <strong>A is 1 nM, B is 2 nM, and C is 3 nM</strong> at timepoint 0? Look at each curve at <math><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow></math> and notice what happens to the steady state!</p>\n<details class=\"drop hint\"><summary><span class=\"dot\"></span>Hint<svg class=\"chev\" width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" aria-hidden=\"true\"><path d=\"M4.5 2.5L8 6l-3.5 3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></summary><div class=\"drop-body\"><p>You only need to change the <code>y0_ch1</code> vector! The order of the three numbers matches <code>syms</code> (<code>[&quot;A&quot;, &quot;B&quot;, &quot;C&quot;]</code>).</p>\n</div></details>\n\n\n\n\n\n<details class=\"drop solution\"><summary><span class=\"dot\"></span>Reveal solution<svg class=\"chev\" width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" aria-hidden=\"true\"><path d=\"M4.5 2.5L8 6l-3.5 3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></summary><div class=\"drop-body\"><ol>\n<li>Change <code>y0_ch1 = [1.0, 0.0, 0.0]</code> to <code>y0_ch1 = [1.0, 2.0, 3.0]</code> so that at <math><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow></math>, <math><mrow><mi>A</mi><mo>=</mo><mn>1</mn></mrow></math>, <math><mrow><mi>B</mi><mo>=</mo><mn>2</mn></mrow></math>, and <math><mrow><mi>C</mi><mo>=</mo><mn>3</mn></mrow></math>.</li>\n<li>Re-run the cell! Notice that even though <strong>B</strong> and <strong>C</strong> start much higher, all three species still relax to the <em>exact same</em> steady states (<math><mrow><mi>A</mi><mo>=</mo><mn>0.5</mn></mrow></math>, <math><mrow><mi>B</mi><mo>=</mo><mn>1</mn><mi>/</mi><mn>3</mn></mrow></math>, <math><mrow><mi>C</mi><mo>=</mo><mn>0.25</mn></mrow></math>).</li>\n</ol>\n<div class=\"apply-row\"><button class=\"apply-btn\" data-apply=\"0\"></button><span class=\"apply-note\">Typed into the highlighted cell. You can undo it.</span></div>\n</div></details>\n\n",
+        "target": {
+          "cell": 5,
+          "from": "y0_ch1 =",
+          "to": "sol_ch1 ="
+        },
+        "comments": [
+          {
+            "at": "y0_ch1 =",
+            "text": "Challenge 1: make A = 1, B = 2 and C = 3 at t = 0"
+          }
+        ],
+        "tokens": [
+          {
+            "at": "y0_ch1 =",
+            "text": "[1.0, 0.0, 0.0]"
+          }
+        ],
+        "solutions": [
+          {
+            "label": "Put the solution in the notebook",
+            "patch": [
+              {
+                "find": "y0_ch1 = [1.0, 0.0, 0.0]",
+                "replace": "y0_ch1 = [1.0, 2.0, 3.0]"
+              },
+              {
+                "find": "title = \"Challenge 1: Initial Conditions\"",
+                "replace": "title = \"Challenge 1: Starting at A=1, B=2, C=3\""
+              }
+            ]
+          }
+        ],
+        "run": true,
+        "needs": null
+      },
+      {
+        "title": "Challenge 2: Zoom in on the first 10 minutes",
+        "html": "<p>All the action seems to happen in the first 10 minutes! How can we run a simulation for <strong>just 10 minutes</strong> instead of 60?</p>\n<details class=\"drop hint\"><summary><span class=\"dot\"></span>Hint<svg class=\"chev\" width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" aria-hidden=\"true\"><path d=\"M4.5 2.5L8 6l-3.5 3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></summary><div class=\"drop-body\"><p>Look at <code>maxTime_ch2</code> — it sets the end of the time span <code>(0.0, maxTime_ch2)</code> passed into <code>ODEProblem</code>.</p>\n</div></details>\n\n\n\n\n\n<details class=\"drop solution\"><summary><span class=\"dot\"></span>Reveal solution<svg class=\"chev\" width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" aria-hidden=\"true\"><path d=\"M4.5 2.5L8 6l-3.5 3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></summary><div class=\"drop-body\"><ol>\n<li>Change <code>maxTime_ch2 = 60.0</code> to <code>maxTime_ch2 = 10.0</code>.</li>\n<li>Re-run the cell to zoom in on the first 10 minutes where all the transient dynamics occur!</li>\n</ol>\n<div class=\"apply-row\"><button class=\"apply-btn\" data-apply=\"0\"></button><span class=\"apply-note\">Typed into the highlighted cell. You can undo it.</span></div>\n</div></details>\n\n",
+        "target": {
+          "cell": 6,
+          "from": "maxTime_ch2 =",
+          "to": "maxTime_ch2 ="
+        },
+        "comments": [
+          {
+            "at": "maxTime_ch2 =",
+            "text": "Challenge 2: simulate just 10 minutes instead of 60"
+          }
+        ],
+        "tokens": [
+          {
+            "at": "maxTime_ch2 =",
+            "text": "60.0"
+          }
+        ],
+        "solutions": [
+          {
+            "label": "Put the solution in the notebook",
+            "patch": [
+              {
+                "find": "maxTime_ch2 = 60.0",
+                "replace": "maxTime_ch2 = 10.0"
+              },
+              {
+                "find": "title = \"Challenge 2: Simulation Duration\"",
+                "replace": "title = \"Challenge 2: First 10 Minutes\""
+              }
+            ]
+          }
+        ],
+        "run": true,
+        "needs": null
+      },
+      {
+        "title": "Challenge 3: Make the curve smooth!",
+        "html": "<p>Run the highlighted cell first and look closely at the 10-minute graph in the Results panel — it looks a bit jagged and blocky! Why? Because we are only saving the simulation every 1 minute (<code>saveat=1.0</code>). Edit the cell to get a silky-smooth curve!</p>\n<details class=\"drop hint\"><summary><span class=\"dot\"></span>Hint<svg class=\"chev\" width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" aria-hidden=\"true\"><path d=\"M4.5 2.5L8 6l-3.5 3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></summary><div class=\"drop-body\"><p>Look at the keyword arguments inside <code>solve(...)</code>. Removing <code>saveat=1.0</code> lets <code>DifferentialEquations.jl</code> use its adaptive continuous interpolation!</p>\n</div></details>\n\n\n\n\n\n<details class=\"drop solution\"><summary><span class=\"dot\"></span>Reveal solution<svg class=\"chev\" width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" aria-hidden=\"true\"><path d=\"M4.5 2.5L8 6l-3.5 3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></summary><div class=\"drop-body\"><ol>\n<li>Delete <code>, saveat=1.0</code> from the <code>solve(...)</code> call.</li>\n<li>Re-run the cell — the jagged straight-line segments disappear and you get a smooth curve!</li>\n</ol>\n<div class=\"apply-row\"><button class=\"apply-btn\" data-apply=\"0\"></button><span class=\"apply-note\">Typed into the highlighted cell. You can undo it.</span></div>\n</div></details>\n\n\n\n<p>Ready to look under the hood and see how <code>CSV2Model</code> turns biology into mathematics? Continue to <strong>2. How Models Are Made</strong>!</p>\n",
+        "target": {
+          "cell": 7,
+          "from": "sol_ch3 =",
+          "to": "sol_ch3 ="
+        },
+        "comments": [
+          {
+            "at": "sol_ch3 =",
+            "text": "Challenge 3: one saved point per minute makes the corners"
+          }
+        ],
+        "tokens": [
+          {
+            "at": "sol_ch3 =",
+            "text": "saveat=1.0"
+          }
+        ],
+        "solutions": [
+          {
+            "label": "Put the solution in the notebook",
+            "patch": [
+              {
+                "find": ", saveat=1.0)",
+                "replace": ")"
+              },
+              {
+                "find": "title = \"Challenge 3: Smooth Plotting\"",
+                "replace": "title = \"Challenge 3: Smooth Adaptive Curve\""
+              }
+            ]
+          }
+        ],
+        "run": true,
+        "needs": null
+      }
+    ]
+  },
+  "t1p2": {
+    "tutorial": 1,
+    "part": 2,
+    "title": "How Models Are Made",
+    "notebook": "02-how-models-are-made.ipynb",
+    "steps": [
+      {
+        "title": "From a diagram to a system of ODEs",
+        "html": "<p>To build and edit your own computational models, you need to understand how a biological diagram turns into a mathematical model. Take your time with this section!</p>\n<p>A computational model is a <strong>system of equations</strong>:</p>\n<ul>\n<li><strong>&quot;System&quot;</strong> because there are multiple coupled equations — one for each biomolecular species.</li>\n<li><strong>&quot;Equations&quot;</strong> because each one relates the <em>rate of change</em> of a species to the reactions affecting it.</li>\n</ul>\n<p>Let&#39;s look at our Toy Model diagram again:</p>\n<p><figure><img src=\"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3NjAgMTcwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlRveSBNb2RlbCBiaW9jaGVtaWNhbCByZWFjdGlvbiBuZXR3b3JrOiBleHByZXNzaW9uIG9mIEEsIGNvbnZlcnNpb24gb2YgQSB0byBCLCBjb252ZXJzaW9uIG9mIEIgdG8gQywgYW5kIGRlZ3JhZGF0aW9uIG9mIEMiPgogIDxkZWZzPgogICAgPG1hcmtlciBpZD0iYXJyb3ciIHZpZXdCb3g9IjAgMCAxMCAxMCIgcmVmWD0iOC41IiByZWZZPSI1IiBtYXJrZXJXaWR0aD0iNyIgbWFya2VySGVpZ2h0PSI3IiBvcmllbnQ9ImF1dG8tc3RhcnQtcmV2ZXJzZSI+CiAgICAgIDxwYXRoIGQ9Ik0gMCAxLjUgTCA5IDUgTCAwIDguNSB6IiBmaWxsPSIjMzM0MTU1Ii8+CiAgICA8L21hcmtlcj4KICAgIDxmaWx0ZXIgaWQ9InNoYWRvdyIgeD0iLTEwJSIgeT0iLTEwJSIgd2lkdGg9IjEyMCUiIGhlaWdodD0iMTMwJSI+CiAgICAgIDxmZURyb3BTaGFkb3cgZHg9IjAiIGR5PSIyIiBzdGREZXZpYXRpb249IjMiIGZsb29kLWNvbG9yPSIjMGYxNzJhIiBmbG9vZC1vcGFjaXR5PSIwLjEwIi8+CiAgICA8L2ZpbHRlcj4KICA8L2RlZnM+CgogIDwhLS0gQ2xlYW4gbGlnaHQgY2FudmFzIHNvIGRpYWdyYW0gcmVhZHMgY3Jpc3BseSBpbiBib3RoIGxpZ2h0IGFuZCBkYXJrIGJvb2sgdGhlbWVzIC0tPgogIDxyZWN0IHg9IjQiIHk9IjQiIHdpZHRoPSI3NTIiIGhlaWdodD0iMTYyIiByeD0iMTQiIGZpbGw9IiNmOGZhZmMiIHN0cm9rZT0iI2UyZThmMCIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KCiAgPCEtLSBFbXB0eSBzb3VyY2Ugc3ltYm9sIChzeW50aGVzaXMgZnJvbSBub3RoaW5nKSAtLT4KICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MiwgODUpIiBzdHJva2U9IiM2NDc0OGIiIHN0cm9rZS13aWR0aD0iMiIgZmlsbD0ibm9uZSI+CiAgICA8Y2lyY2xlIGN4PSIwIiBjeT0iMCIgcj0iMTQiLz4KICAgIDxsaW5lIHgxPSItMTEiIHkxPSIxMSIgeDI9IjExIiB5Mj0iLTExIi8+CiAgPC9nPgogIDx0ZXh0IHg9IjUyIiB5PSIxMjIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIC1hcHBsZS1zeXN0ZW0sIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM2NDc0OGIiPlN5bnRoZXNpczwvdGV4dD4KCiAgPCEtLSBBcnJvdyAxOiAtPiBBIC0tPgogIDxsaW5lIHgxPSI3MiIgeTE9Ijg1IiB4Mj0iMTU2IiB5Mj0iODUiIHN0cm9rZT0iIzMzNDE1NSIgc3Ryb2tlLXdpZHRoPSIyLjUiIG1hcmtlci1lbmQ9InVybCgjYXJyb3cpIi8+CiAgPHRleHQgeD0iMTE0IiB5PSI2NCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9InVpLW1vbm9zcGFjZSwgU0ZNb25vLVJlZ3VsYXIsIG1vbm9zcGFjZSIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iIzBmNzY2ZSI+azFfQWV4cCA9IDE8L3RleHQ+CiAgPHRleHQgeD0iMTE0IiB5PSIxMDYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIC1hcHBsZS1zeXN0ZW0sIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM2NDc0OGIiPlJlYWN0aW9uIDE8L3RleHQ+CgogIDwhLS0gU3BlY2llcyBBIC0tPgogIDxnIGZpbHRlcj0idXJsKCNzaGFkb3cpIj4KICAgIDxyZWN0IHg9IjE2NCIgeT0iNTMiIHdpZHRoPSI4NCIgaGVpZ2h0PSI2NCIgcng9IjEyIiBmaWxsPSIjMGVhNWU5IiBzdHJva2U9IiMwMjg0YzciIHN0cm9rZS13aWR0aD0iMiIvPgogIDwvZz4KICA8dGV4dCB4PSIyMDYiIHk9IjkzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCAtYXBwbGUtc3lzdGVtLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjI4IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjZmZmZmZmIj5BPC90ZXh0PgoKICA8IS0tIEFycm93IDI6IEEgLT4gQiAtLT4KICA8bGluZSB4MT0iMjU0IiB5MT0iODUiIHgyPSIzMzgiIHkyPSI4NSIgc3Ryb2tlPSIjMzM0MTU1IiBzdHJva2Utd2lkdGg9IjIuNSIgbWFya2VyLWVuZD0idXJsKCNhcnJvdykiLz4KICA8dGV4dCB4PSIyOTYiIHk9IjY0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0idWktbW9ub3NwYWNlLCBTRk1vbm8tUmVndWxhciwgbW9ub3NwYWNlIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNjAwIiBmaWxsPSIjMDM2OWExIj5rMV9BdG9CID0gMjwvdGV4dD4KICA8dGV4dCB4PSIyOTYiIHk9IjEwNiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgLWFwcGxlLXN5c3RlbSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzY0NzQ4YiI+UmVhY3Rpb24gMjwvdGV4dD4KCiAgPCEtLSBTcGVjaWVzIEIgLS0+CiAgPGcgZmlsdGVyPSJ1cmwoI3NoYWRvdykiPgogICAgPHJlY3QgeD0iMzQ2IiB5PSI1MyIgd2lkdGg9Ijg0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiM4YjVjZjYiIHN0cm9rZT0iIzdjM2FlZCIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPC9nPgogIDx0ZXh0IHg9IjM4OCIgeT0iOTMiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIC1hcHBsZS1zeXN0ZW0sIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjgiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZmZmZmYiPkI8L3RleHQ+CgogIDwhLS0gQXJyb3cgMzogQiAtPiBDIC0tPgogIDxsaW5lIHgxPSI0MzYiIHkxPSI4NSIgeDI9IjUyMCIgeTI9Ijg1IiBzdHJva2U9IiMzMzQxNTUiIHN0cm9rZS13aWR0aD0iMi41IiBtYXJrZXItZW5kPSJ1cmwoI2Fycm93KSIvPgogIDx0ZXh0IHg9IjQ3OCIgeT0iNjQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJ1aS1tb25vc3BhY2UsIFNGTW9uby1SZWd1bGFyLCBtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTIiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiM2ZDI4ZDkiPmsxX0J0b0MgPSAzPC90ZXh0PgogIDx0ZXh0IHg9IjQ3OCIgeT0iMTA2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCAtYXBwbGUtc3lzdGVtLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmaWxsPSIjNjQ3NDhiIj5SZWFjdGlvbiAzPC90ZXh0PgoKICA8IS0tIFNwZWNpZXMgQyAtLT4KICA8ZyBmaWx0ZXI9InVybCgjc2hhZG93KSI+CiAgICA8cmVjdCB4PSI1MjgiIHk9IjUzIiB3aWR0aD0iODQiIGhlaWdodD0iNjQiIHJ4PSIxMiIgZmlsbD0iI2Y1OWUwYiIgc3Ryb2tlPSIjZDk3NzA2IiBzdHJva2Utd2lkdGg9IjIiLz4KICA8L2c+CiAgPHRleHQgeD0iNTcwIiB5PSI5MyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgLWFwcGxlLXN5c3RlbSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyOCIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI2ZmZmZmZiI+QzwvdGV4dD4KCiAgPCEtLSBBcnJvdyA0OiBDIC0+IG5vdGhpbmcgLS0+CiAgPGxpbmUgeDE9IjYxOCIgeTE9Ijg1IiB4Mj0iNjg2IiB5Mj0iODUiIHN0cm9rZT0iIzMzNDE1NSIgc3Ryb2tlLXdpZHRoPSIyLjUiIG1hcmtlci1lbmQ9InVybCgjYXJyb3cpIi8+CiAgPHRleHQgeD0iNjUyIiB5PSI2NCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9InVpLW1vbm9zcGFjZSwgU0ZNb25vLVJlZ3VsYXIsIG1vbm9zcGFjZSIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iI2I0NTMwOSI+azFfQ2RlZyA9IDQ8L3RleHQ+CiAgPHRleHQgeD0iNjUyIiB5PSIxMDYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIC1hcHBsZS1zeXN0ZW0sIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM2NDc0OGIiPlJlYWN0aW9uIDQ8L3RleHQ+CgogIDwhLS0gRW1wdHkgc2luayBzeW1ib2wgKGRlZ3JhZGF0aW9uKSAtLT4KICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg3MTAsIDg1KSIgc3Ryb2tlPSIjNjQ3NDhiIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiPgogICAgPGNpcmNsZSBjeD0iMCIgY3k9IjAiIHI9IjE0Ii8+CiAgICA8bGluZSB4MT0iLTExIiB5MT0iMTEiIHgyPSIxMSIgeTI9Ii0xMSIvPgogIDwvZz4KICA8dGV4dCB4PSI3MTAiIHk9IjEyMiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgLWFwcGxlLXN5c3RlbSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzY0NzQ4YiI+RGVncmFkYXRpb248L3RleHQ+Cjwvc3ZnPgo=\" alt=\"Toy Model diagram A to B to C\" loading=\"lazy\"></figure></p>\n<p>Focus on protein <strong>A</strong>. Two arrows touch <strong>A</strong>:</p>\n<ul>\n<li><strong>Reaction 1</strong> points <em>into</em> <strong>A</strong> (expression at constant rate <math><msub><mi>k</mi><mrow><mn>1</mn><mo separator=\"true\">,</mo><mtext>Aexp</mtext></mrow></msub></math>), making <strong>A</strong> go <strong>up</strong> (<code>+</code>).</li>\n<li><strong>Reaction 2</strong> points <em>out of</em> <strong>A</strong> (conversion of <strong>A</strong> into <strong>B</strong> at rate <math><mrow><msub><mi>k</mi><mrow><mn>1</mn><mo separator=\"true\">,</mo><mtext>AtoB</mtext></mrow></msub><mo>⋅</mo><mi>A</mi></mrow></math>), making <strong>A</strong> go <strong>down</strong> (<code>-</code>).</li>\n</ul>\n<p>So the ordinary differential equation for <strong>A</strong> is:</p>\n<div class=\"math-display\"><math display=\"block\" class=\"tml-display\" style=\"display:block math;\"><mrow><mfrac><mrow><mi>d</mi><mi>A</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><msub><mi>k</mi><mrow><mn>1</mn><mo separator=\"true\">,</mo><mtext>Aexp</mtext></mrow></msub><mo>−</mo><msub><mi>k</mi><mrow><mn>1</mn><mo separator=\"true\">,</mo><mtext>AtoB</mtext></mrow></msub><mo>⋅</mo><mi>A</mi></mrow></math></div>\n<p>With <math><mrow><msub><mi>k</mi><mrow><mn>1</mn><mo separator=\"true\">,</mo><mtext>Aexp</mtext></mrow></msub><mo>=</mo><mn>1</mn></mrow></math> and <math><mrow><msub><mi>k</mi><mrow><mn>1</mn><mo separator=\"true\">,</mo><mtext>AtoB</mtext></mrow></msub><mo>=</mo><mn>2</mn></mrow></math>, substituting those numbers gives:</p>\n<div class=\"math-display\"><math display=\"block\" class=\"tml-display\" style=\"display:block math;\"><mrow><mfrac><mrow><mi>d</mi><mi>A</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><mo form=\"prefix\" stretchy=\"false\">+</mo><mn>1</mn><mo>−</mo><mn>2</mn><mi>A</mi></mrow></math></div>\n",
+        "target": null,
+        "comments": [],
+        "tokens": [],
+        "solutions": [],
+        "run": false,
+        "needs": null
+      },
+      {
+        "title": "Inspect the generated toyModel.jl",
+        "html": "<p>Let&#39;s run <code>CSV2Model</code> and print the exact Julia file it automatically writes for us!</p>\n<p>Run the highlighted cell. The whole of <code>toyModel.jl</code> is printed underneath it, and the file also appears in the file browser. Then press <strong>Next</strong> to find the line for <strong>A</strong> inside it.</p>\n",
+        "target": {
+          "cell": 0,
+          "whole": true
+        },
+        "comments": [
+          {
+            "at": "run(`python3",
+            "text": "run CSV2Model on the three CSV files"
+          },
+          {
+            "at": "print(read(",
+            "text": "print the Julia file it just wrote"
+          }
+        ],
+        "tokens": [],
+        "solutions": [],
+        "run": true,
+        "needs": null
+      },
+      {
+        "title": "The equation for A, in Julia",
+        "html": "<p>In Julia code, <code>dy[1]</code> means the rate of change of the 1st species (<strong>A</strong>), <code>dy[2]</code> is <strong>B</strong>, and <code>dy[3]</code> is <strong>C</strong>.</p>\n<p>So the equation <math><mrow><mstyle displaystyle=\"true\" scriptlevel=\"0\"><mfrac><mrow><mi>d</mi><mi>A</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac></mstyle><mo>=</mo><mo form=\"prefix\" stretchy=\"false\">+</mo><mn>1</mn><mo>−</mo><mn>2</mn><mi>A</mi></mrow></math> becomes the highlighted line of the generated file <code>toyModel.jl</code>, which is now open on the right.</p>\n<p>Above it, <code>A=maximum([y[1],0])</code> reads the current amount of <strong>A</strong> out of the vector <code>y</code> (and never lets it go below zero).</p>\n",
+        "target": {
+          "file": "toyModel.jl",
+          "from": "#A",
+          "to": "dy[1]="
+        },
+        "comments": [
+          {
+            "at": "dy[1]=",
+            "text": "this is dA/dt = +1 - 2A"
+          }
+        ],
+        "tokens": [],
+        "solutions": [],
+        "run": false,
+        "needs": {
+          "file": "toyModel.jl",
+          "cell": 0
+        }
+      },
+      {
+        "title": "Why use three CSV files instead of hand-writing ODEs?",
+        "html": "<p>You <em>could</em> write <code>toyModel.jl</code> by hand directly from a diagram — and many people do for tiny models. But as soon as a biological pathway has 20 or 200 reactions, hand-writing ODEs makes it painfully easy to introduce bugs (for example, subtracting <code>A * 2</code> from <strong>A</strong> but forgetting to add <code>+ A * 2</code> to <strong>B</strong>, violating conservation of mass!).</p>\n<p>Instead, in the Mitchell Lab we define every model in <strong>three clean CSV tables</strong> (Comma-Separated Values — tables you can also open and edit in Excel) and let <strong><code>CSV2Model</code></strong> generate the Julia equations automatically.</p>\n<p>Let&#39;s inspect all three files live!</p>\n<h3>File 1: <code>reactions.csv</code> — the network diagram</h3>\n<p>Think of <code>reactions.csv</code> as the <strong>picture of the model</strong>. Every arrow in the diagram becomes one row in this table.</p>\n",
+        "target": {
+          "cell": 1,
+          "whole": true
+        },
+        "comments": [
+          {
+            "at": "reactions_df =",
+            "text": "read reactions.csv into a table (a DataFrame)"
+          }
+        ],
+        "tokens": [],
+        "solutions": [],
+        "run": true,
+        "needs": null
+      },
+      {
+        "title": "Reading reactions.csv",
+        "html": "<p>Notice how each column of the highlighted table maps straight back to the diagram:</p>\n<ul>\n<li><strong>Substrate</strong> &amp; <strong>Products</strong>: Row 1 has no substrate (<code>missing</code>) because <strong>A</strong> is synthesized from nothing. Row 4 has no product because <strong>C</strong> degrades away.</li>\n<li><strong>Kinetic Law</strong>: Names the mathematical formula governing how fast each reaction proceeds (for example, <strong>Mass Action kinetics</strong> or <strong>Michaelis–Menten kinetics</strong> for enzyme-catalyzed reactions).</li>\n<li><strong>Modifiers</strong>: Empty here because every species is either consumed (substrate) or produced (product). A <em>modifier</em> is a molecule that speeds up or inhibits an arrow without being consumed itself (like an enzyme or transcription factor).</li>\n<li><strong>Parameters</strong>: Gives a descriptive <em>name</em> to the numerical rate constant(s) for each reaction (such as <code>k1_Aexp</code> or <code>k1_AtoB</code>).</li>\n</ul>\n",
+        "target": {
+          "cell": 1,
+          "output": true
+        },
+        "comments": [],
+        "tokens": [],
+        "solutions": [],
+        "run": false,
+        "needs": {
+          "output": true,
+          "cell": 1
+        }
+      },
+      {
+        "title": "File 2: parameters.csv — the numerical values",
+        "html": "<p><code>parameters.csv</code> is a lookup table that assigns a numerical value to every parameter name used in <code>reactions.csv</code>.</p>\n",
+        "target": {
+          "cell": 2,
+          "whole": true
+        },
+        "comments": [
+          {
+            "at": "parameters_df =",
+            "text": "a lookup table: parameter name → number"
+          }
+        ],
+        "tokens": [],
+        "solutions": [],
+        "run": true,
+        "needs": null
+      },
+      {
+        "title": "File 3: ratelaws.csv — the mathematical recipes",
+        "html": "<p>Every <strong>Kinetic Law</strong> named in <code>reactions.csv</code> must have an exact matching row in <code>ratelaws.csv</code> (spelling, capitalization, and spaces must match identically!).</p>\n<p>Look at the bracket notation inside <strong>Rate Law Definition</strong>:</p>\n<ul>\n<li><strong>Curly brackets <code>{ }</code></strong> mean <em>&quot;substitute a parameter here&quot;</em>. <code>{k1}</code> looks up the parameter whose prefix is <code>k1</code> from the <code>Parameters</code> column in <code>reactions.csv</code>, then grabs its number from <code>parameters.csv</code>.</li>\n<li><strong>Square brackets <code>[ ]</code></strong> mean <em>&quot;substitute a biomolecule here&quot;</em>. <code>[S1]</code> means the <strong>1st substrate</strong> (<code>[Mod1]</code> would mean the 1st modifier).</li>\n</ul>\n",
+        "target": {
+          "cell": 3,
+          "whole": true
+        },
+        "comments": [
+          {
+            "at": "ratelaws_df =",
+            "text": "every Kinetic Law name must match a row here exactly"
+          }
+        ],
+        "tokens": [],
+        "solutions": [],
+        "run": true,
+        "needs": null
+      },
+      {
+        "title": "Putting all three files together",
+        "html": "<p>Let&#39;s trace what <code>CSV2Model</code> did for <strong>A</strong>:</p>\n<ol>\n<li><strong>Reaction 1 (<code>∅ → A</code>)</strong>:<ul>\n<li>Kinetic Law: <code>Constant Exp</code> → <code>{k1}</code></li>\n<li>Parameter: <code>k1_Aexp</code> → <code>1</code></li>\n<li>Since <strong>A</strong> is a <em>product</em>, <code>CSV2Model</code> adds <code>+ 1</code> to <code>dy[1]</code>.</li>\n</ul>\n</li>\n<li><strong>Reaction 2 (<code>A → B</code>)</strong>:<ul>\n<li>Kinetic Law: <code>Mass Action with substrate</code> → <code>[S1] * {k1}</code></li>\n<li>Substrate <code>[S1]</code> → <code>A</code>, Parameter <code>{k1}</code> (<code>k1_AtoB</code>) → <code>2</code></li>\n<li>Since <strong>A</strong> is a <em>substrate</em>, <code>CSV2Model</code> subtracts <code>- A * 2</code> from <code>dy[1]</code> (and automatically adds <code>+ A * 2</code> to <code>dy[2]</code> for <strong>B</strong>!).</li>\n</ul>\n</li>\n</ol>\n<p>Combined together, <code>CSV2Model</code> produces the highlighted equations.</p>\n<p>Now that you understand how the three CSV files generate the entire ODE system, head to <strong>3. Editing &amp; Extending Models</strong> to modify parameters and add a brand-new species <strong>D</strong>!</p>\n",
+        "target": {
+          "file": "toyModel.jl",
+          "from": "#A",
+          "to": "dy[3]="
+        },
+        "comments": [
+          {
+            "at": "dy[1]=",
+            "text": "Reaction 1 adds + 1 · Reaction 2 subtracts - A * 2"
+          },
+          {
+            "at": "dy[2]=",
+            "text": "...and adds the same + A * 2 to B, automatically"
+          }
+        ],
+        "tokens": [],
+        "solutions": [],
+        "run": false,
+        "needs": {
+          "file": "toyModel.jl",
+          "cell": 0
+        }
+      }
+    ]
+  },
+  "t1p3": {
+    "tutorial": 1,
+    "part": 3,
+    "title": "Editing & Extending Models",
+    "notebook": "03-editing-models-challenges.ipynb",
+    "steps": [
+      {
+        "title": "Editing & Extending Models",
+        "html": "<p>Now it&#39;s your turn to take control of the CSV files, rebuild the Julia ODEs with <code>CSV2Model</code>, and watch how biological perturbations reshape the dynamics!</p>\n<div class=\"callout tip\"><div class=\"callout-title\">Editing CSVs directly in the browser</div><p>When doing research in the lab, you can edit <code>reactions.csv</code>, <code>parameters.csv</code>, and <code>ratelaws.csv</code> in Excel or VS Code. Here in this interactive tutorial, we write the CSV tables straight from Julia code cells using <code>write(...)</code> so you can test ideas in seconds — and every change runs inside your own isolated workspace! You can also double-click any CSV in the file browser to view it as a table.</p>\n</div>\n\n\n\n<p>First, let&#39;s load our Julia packages.</p>\n",
+        "target": {
+          "cell": 0,
+          "whole": true
+        },
+        "comments": [
+          {
+            "at": "using DifferentialEquations",
+            "text": "run this cell first"
+          }
+        ],
+        "tokens": [],
+        "solutions": [],
+        "run": true,
+        "needs": null
+      },
+      {
+        "title": "Challenge 1: Make the rate that A is expressed 10× slower",
+        "html": "<p>Try and make the rate that <strong>A</strong> is expressed <strong>10× slower</strong> than in the original Toy Model. How does the graph change?</p>\n<p>The highlighted cell contains the <strong>original unmodified Toy Model</strong>. Edit it and press <strong>Shift + Enter</strong> to see the effect!</p>\n<details class=\"drop hint\"><summary><span class=\"dot\"></span>Hint<svg class=\"chev\" width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" aria-hidden=\"true\"><path d=\"M4.5 2.5L8 6l-3.5 3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></summary><div class=\"drop-body\"><p>You only need to change the <code>parameters_ch1.csv</code> file — specifically the value of <code>k1_Aexp</code>!</p>\n</div></details>\n\n\n\n\n\n<details class=\"drop solution\"><summary><span class=\"dot\"></span>Reveal solution<svg class=\"chev\" width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" aria-hidden=\"true\"><path d=\"M4.5 2.5L8 6l-3.5 3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></summary><div class=\"drop-body\"><ol>\n<li>In <code>parameters_ch1.csv</code>, change <code>k1_Aexp</code> from <code>1</code> to <code>0.1</code> (10× lower).</li>\n<li>Re-run the cell so <code>CSV2Model</code> regenerates <code>toyModel_ch1.jl</code>, re-includes it, solves the ODEs, and plots the updated curves.</li>\n<li>Notice that <strong>A</strong> settles much lower (<code>0.05 nM</code> instead of <code>0.5 nM</code>) — and so do <strong>B</strong> and <strong>C</strong>, because they are made from <strong>A</strong>!</li>\n</ol>\n<div class=\"apply-row\"><button class=\"apply-btn\" data-apply=\"0\"></button><span class=\"apply-note\">Typed into the highlighted cell. You can undo it.</span></div>\n</div></details>\n\n",
+        "target": {
+          "cell": 1,
+          "from": "write(\"parameters_ch1.csv\"",
+          "to": "\"\"\")"
+        },
+        "comments": [
+          {
+            "at": "k1_Aexp",
+            "text": "A's expression rate: make it 10× slower"
+          }
+        ],
+        "tokens": [
+          {
+            "at": "k1_Aexp",
+            "re": ",\\s*([0-9.]+)"
+          }
+        ],
+        "solutions": [
+          {
+            "label": "Put the solution in the notebook",
+            "patch": [
+              {
+                "find": "k1_Aexp   , 1\n",
+                "replace": "k1_Aexp   , 0.1\n"
+              },
+              {
+                "find": "title = \"Challenge 1: Toy Model\"",
+                "replace": "title = \"Challenge 1 Solution: 10× Slower Expression of A\""
+              }
+            ]
+          }
+        ],
+        "run": true,
+        "needs": null
+      },
+      {
+        "title": "Challenge 2: Make A expressed 10× faster AND C degraded 10× faster",
+        "html": "<p>Try and make the rate that <strong>A</strong> is expressed <strong>10× faster</strong> (than its original value of <code>1</code>), <strong>and</strong> the rate that <strong>C</strong> is degraded <strong>10× faster</strong> too (than its original value of <code>4</code>). How does this change the graph?</p>\n<details class=\"drop hint\"><summary><span class=\"dot\"></span>Hint<svg class=\"chev\" width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" aria-hidden=\"true\"><path d=\"M4.5 2.5L8 6l-3.5 3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></summary><div class=\"drop-body\"><p>You only need to edit two numbers in <code>parameters_ch2.csv</code>: <code>k1_Aexp</code> (originally <code>1</code>) and <code>k1_Cdeg</code> (originally <code>4</code>).</p>\n</div></details>\n\n\n\n\n\n<details class=\"drop solution\"><summary><span class=\"dot\"></span>Reveal solution<svg class=\"chev\" width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" aria-hidden=\"true\"><path d=\"M4.5 2.5L8 6l-3.5 3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></summary><div class=\"drop-body\"><ol>\n<li>In <code>parameters_ch2.csv</code>, multiply <code>k1_Aexp</code> by 10 (<code>1</code> → <code>10</code>) and multiply <code>k1_Cdeg</code> by 10 (<code>4</code> → <code>40</code>).</li>\n<li>Re-run the cell. Notice how <strong>A</strong> and <strong>B</strong> jump up 10× (<code>5.0 nM</code> and <code>3.33 nM</code>), while <strong>C</strong> ends up right back at its original steady state (<code>0.25 nM</code>) because the 10× faster inflow from <strong>B</strong> cancels the 10× faster degradation of <strong>C</strong>!</li>\n</ol>\n<div class=\"apply-row\"><button class=\"apply-btn\" data-apply=\"0\"></button><span class=\"apply-note\">Typed into the highlighted cell. You can undo it.</span></div>\n</div></details>\n\n",
+        "target": {
+          "cell": 2,
+          "from": "write(\"parameters_ch2.csv\"",
+          "to": "\"\"\")"
+        },
+        "comments": [
+          {
+            "at": "k1_Aexp",
+            "text": "A expression: 10× faster than 1"
+          },
+          {
+            "at": "k1_Cdeg",
+            "text": "C degradation: 10× faster than 4"
+          }
+        ],
+        "tokens": [
+          {
+            "at": "k1_Aexp",
+            "re": ",\\s*([0-9.]+)"
+          },
+          {
+            "at": "k1_Cdeg",
+            "re": ",\\s*([0-9.]+)"
+          }
+        ],
+        "solutions": [
+          {
+            "label": "Put the solution in the notebook",
+            "patch": [
+              {
+                "find": "k1_Aexp   , 1\n",
+                "replace": "k1_Aexp   , 10\n"
+              },
+              {
+                "find": "k1_Cdeg   , 4\n",
+                "replace": "k1_Cdeg   , 40\n"
+              },
+              {
+                "find": "title = \"Challenge 2: Toy Model\"",
+                "replace": "title = \"Challenge 2 Solution: 10× Faster A Expression & C Degradation\""
+              }
+            ]
+          }
+        ],
+        "run": true,
+        "needs": null
+      },
+      {
+        "title": "Challenge 3: Add a whole new molecular species D!",
+        "html": "<p>Try and add a brand-new molecular species <strong>D</strong> so that the model becomes:</p>\n<p><figure><img src=\"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4ODAgMTcwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IkV4dGVuZGVkIFRveSBNb2RlbCBiaW9jaGVtaWNhbCByZWFjdGlvbiBuZXR3b3JrIHdpdGggc3BlY2llcyBEOiBleHByZXNzaW9uIG9mIEEsIEEgdG8gQiwgQiB0byBDLCBDIHRvIEQsIGFuZCBkZWdyYWRhdGlvbiBvZiBEIj4KICA8ZGVmcz4KICAgIDxtYXJrZXIgaWQ9ImFycm93MiIgdmlld0JveD0iMCAwIDEwIDEwIiByZWZYPSI4LjUiIHJlZlk9IjUiIG1hcmtlcldpZHRoPSI3IiBtYXJrZXJIZWlnaHQ9IjciIG9yaWVudD0iYXV0by1zdGFydC1yZXZlcnNlIj4KICAgICAgPHBhdGggZD0iTSAwIDEuNSBMIDkgNSBMIDAgOC41IHoiIGZpbGw9IiMzMzQxNTUiLz4KICAgIDwvbWFya2VyPgogICAgPGZpbHRlciBpZD0ic2hhZG93MiIgeD0iLTEwJSIgeT0iLTEwJSIgd2lkdGg9IjEyMCUiIGhlaWdodD0iMTMwJSI+CiAgICAgIDxmZURyb3BTaGFkb3cgZHg9IjAiIGR5PSIyIiBzdGREZXZpYXRpb249IjMiIGZsb29kLWNvbG9yPSIjMGYxNzJhIiBmbG9vZC1vcGFjaXR5PSIwLjEwIi8+CiAgICA8L2ZpbHRlcj4KICA8L2RlZnM+CgogIDxyZWN0IHg9IjQiIHk9IjQiIHdpZHRoPSI4NzIiIGhlaWdodD0iMTYyIiByeD0iMTQiIGZpbGw9IiNmOGZhZmMiIHN0cm9rZT0iI2UyZThmMCIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KCiAgPCEtLSBFbXB0eSBzb3VyY2UgLS0+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDYsIDg1KSIgc3Ryb2tlPSIjNjQ3NDhiIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiPgogICAgPGNpcmNsZSBjeD0iMCIgY3k9IjAiIHI9IjEzIi8+CiAgICA8bGluZSB4MT0iLTEwIiB5MT0iMTAiIHgyPSIxMCIgeTI9Ii0xMCIvPgogIDwvZz4KCiAgPCEtLSAtPiBBIC0tPgogIDxsaW5lIHgxPSI2NCIgeTE9Ijg1IiB4Mj0iMTMyIiB5Mj0iODUiIHN0cm9rZT0iIzMzNDE1NSIgc3Ryb2tlLXdpZHRoPSIyLjUiIG1hcmtlci1lbmQ9InVybCgjYXJyb3cyKSIvPgogIDx0ZXh0IHg9Ijk4IiB5PSI2NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9InVpLW1vbm9zcGFjZSwgU0ZNb25vLVJlZ3VsYXIsIG1vbm9zcGFjZSIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iIzBmNzY2ZSI+azFfQWV4cDwvdGV4dD4KCiAgPCEtLSBBIC0tPgogIDxnIGZpbHRlcj0idXJsKCNzaGFkb3cyKSI+CiAgICA8cmVjdCB4PSIxNDAiIHk9IjU1IiB3aWR0aD0iNzIiIGhlaWdodD0iNjAiIHJ4PSIxMSIgZmlsbD0iIzBlYTVlOSIgc3Ryb2tlPSIjMDI4NGM3IiBzdHJva2Utd2lkdGg9IjIiLz4KICA8L2c+CiAgPHRleHQgeD0iMTc2IiB5PSI5MyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgLWFwcGxlLXN5c3RlbSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyNiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI2ZmZmZmZiI+QTwvdGV4dD4KCiAgPCEtLSBBIC0+IEIgLS0+CiAgPGxpbmUgeDE9IjIxOCIgeTE9Ijg1IiB4Mj0iMjg4IiB5Mj0iODUiIHN0cm9rZT0iIzMzNDE1NSIgc3Ryb2tlLXdpZHRoPSIyLjUiIG1hcmtlci1lbmQ9InVybCgjYXJyb3cyKSIvPgogIDx0ZXh0IHg9IjI1MyIgeT0iNjUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJ1aS1tb25vc3BhY2UsIFNGTW9uby1SZWd1bGFyLCBtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiMwMzY5YTEiPmsxX0F0b0I8L3RleHQ+CgogIDwhLS0gQiAtLT4KICA8ZyBmaWx0ZXI9InVybCgjc2hhZG93MikiPgogICAgPHJlY3QgeD0iMjk2IiB5PSI1NSIgd2lkdGg9IjcyIiBoZWlnaHQ9IjYwIiByeD0iMTEiIGZpbGw9IiM4YjVjZjYiIHN0cm9rZT0iIzdjM2FlZCIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPC9nPgogIDx0ZXh0IHg9IjMzMiIgeT0iOTMiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIC1hcHBsZS1zeXN0ZW0sIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZmZmZmYiPkI8L3RleHQ+CgogIDwhLS0gQiAtPiBDIC0tPgogIDxsaW5lIHgxPSIzNzQiIHkxPSI4NSIgeDI9IjQ0NCIgeTI9Ijg1IiBzdHJva2U9IiMzMzQxNTUiIHN0cm9rZS13aWR0aD0iMi41IiBtYXJrZXItZW5kPSJ1cmwoI2Fycm93MikiLz4KICA8dGV4dCB4PSI0MDkiIHk9IjY1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0idWktbW9ub3NwYWNlLCBTRk1vbm8tUmVndWxhciwgbW9ub3NwYWNlIiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iNjAwIiBmaWxsPSIjNmQyOGQ5Ij5rMV9CdG9DPC90ZXh0PgoKICA8IS0tIEMgLS0+CiAgPGcgZmlsdGVyPSJ1cmwoI3NoYWRvdzIpIj4KICAgIDxyZWN0IHg9IjQ1MiIgeT0iNTUiIHdpZHRoPSI3MiIgaGVpZ2h0PSI2MCIgcng9IjExIiBmaWxsPSIjZjU5ZTBiIiBzdHJva2U9IiNkOTc3MDYiIHN0cm9rZS13aWR0aD0iMiIvPgogIDwvZz4KICA8dGV4dCB4PSI0ODgiIHk9IjkzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCAtYXBwbGUtc3lzdGVtLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjI2IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjZmZmZmZmIj5DPC90ZXh0PgoKICA8IS0tIEMgLT4gRCAoTkVXISkgLS0+CiAgPGxpbmUgeDE9IjUzMCIgeTE9Ijg1IiB4Mj0iNjA4IiB5Mj0iODUiIHN0cm9rZT0iIzA1OTY2OSIgc3Ryb2tlLXdpZHRoPSIyLjUiIG1hcmtlci1lbmQ9InVybCgjYXJyb3cyKSIvPgogIDx0ZXh0IHg9IjU2OSIgeT0iNjUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJ1aS1tb25vc3BhY2UsIFNGTW9uby1SZWd1bGFyLCBtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMwNTk2NjkiPmsxX0N0b0Q8L3RleHQ+CiAgPHRleHQgeD0iNTY5IiB5PSIxMDYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIC1hcHBsZS1zeXN0ZW0sIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiMwNTk2NjkiPk5FVzwvdGV4dD4KCiAgPCEtLSBEIChORVchKSAtLT4KICA8ZyBmaWx0ZXI9InVybCgjc2hhZG93MikiPgogICAgPHJlY3QgeD0iNjE2IiB5PSI1NSIgd2lkdGg9IjcyIiBoZWlnaHQ9IjYwIiByeD0iMTEiIGZpbGw9IiMxMGI5ODEiIHN0cm9rZT0iIzA1OTY2OSIgc3Ryb2tlLXdpZHRoPSIyLjUiLz4KICA8L2c+CiAgPHRleHQgeD0iNjUyIiB5PSI5MyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgLWFwcGxlLXN5c3RlbSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyNiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI2ZmZmZmZiI+RDwvdGV4dD4KCiAgPCEtLSBEIC0+IG5vdGhpbmcgLS0+CiAgPGxpbmUgeDE9IjY5NCIgeTE9Ijg1IiB4Mj0iODA4IiB5Mj0iODUiIHN0cm9rZT0iIzMzNDE1NSIgc3Ryb2tlLXdpZHRoPSIyLjUiIG1hcmtlci1lbmQ9InVybCgjYXJyb3cyKSIvPgogIDx0ZXh0IHg9Ijc1MSIgeT0iNjUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJ1aS1tb25vc3BhY2UsIFNGTW9uby1SZWd1bGFyLCBtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiMwNDc4NTciPmsxX0RkZWc8L3RleHQ+CgogIDwhLS0gRW1wdHkgc2luayAtLT4KICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg4MzQsIDg1KSIgc3Ryb2tlPSIjNjQ3NDhiIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiPgogICAgPGNpcmNsZSBjeD0iMCIgY3k9IjAiIHI9IjEzIi8+CiAgICA8bGluZSB4MT0iLTEwIiB5MT0iMTAiIHgyPSIxMCIgeTI9Ii0xMCIvPgogIDwvZz4KPC9zdmc+Cg==\" alt=\"Extended 4-species Toy Model diagram A to B to C to D\" loading=\"lazy\"><figcaption>Goal pathway: undefined.</figcaption></figure></p>\n<p>The highlighted cell starts with the <strong>original 3-species Toy Model</strong>. Modify it to add <strong>D</strong> and simulate all four species!</p>\n<details class=\"drop hint\"><summary><span class=\"dot\"></span>Hint<svg class=\"chev\" width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" aria-hidden=\"true\"><path d=\"M4.5 2.5L8 6l-3.5 3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></summary><div class=\"drop-body\"><p>You need to change <strong>3 things</strong>:</p>\n<ol>\n<li><strong><code>reactions_ch3.csv</code></strong>: Add a new reaction row for <code>C → D</code> (<code>k1_CtoD</code>), and update the degradation row so that <strong>D</strong> (not <strong>C</strong>) is degraded (<code>k1_Ddeg</code>).</li>\n<li><strong><code>parameters_ch3.csv</code></strong>: Give numerical values to your new parameters (for example <code>k1_CtoD,2</code> and <code>k1_Ddeg,4</code>).</li>\n<li><strong>Initial conditions <code>y0_ch3</code></strong>: Your model now has <strong>4</strong> species (<code>A, B, C, D</code>), so <code>y0_ch3</code> needs 4 starting numbers!</li>\n</ol>\n</div></details>\n\n\n\n\n\n<details class=\"drop solution\"><summary><span class=\"dot\"></span>Reveal solution<svg class=\"chev\" width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" aria-hidden=\"true\"><path d=\"M4.5 2.5L8 6l-3.5 3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></summary><div class=\"drop-body\"><ol>\n<li>In <code>reactions_ch3.csv</code>, change the <code>C</code> degradation row to convert <code>C</code> into <code>D</code> (<code>C,D,Mass Action with substrate,,k1_CtoD</code>), and add a new 5th reaction for <code>D</code> degrading (<code>D,,Mass Action with substrate,,k1_Ddeg</code>).</li>\n<li>In <code>parameters_ch3.csv</code>, add <code>k1_CtoD,2</code> and replace <code>k1_Cdeg,4</code> with <code>k1_Ddeg,4</code>.</li>\n<li>Update <code>y0_ch3 = [1.0, 0.0, 0.0, 0.0]</code> so Julia has an initial concentration for all 4 species.</li>\n<li><em>(Tip: add <code>print(read(&quot;toyModel_ch3.jl&quot;, String))</code> after <code>run(...)</code> to inspect the 4 generated ODEs!)</em></li>\n</ol>\n<div class=\"apply-row\"><button class=\"apply-btn\" data-apply=\"0\"></button><span class=\"apply-note\">Typed into the highlighted cell. You can undo it.</span></div>\n</div></details>\n\n",
+        "target": {
+          "cell": 3,
+          "whole": true
+        },
+        "comments": [
+          {
+            "at": "write(\"reactions_ch3.csv\"",
+            "text": "1. add a C → D row, and make D (not C) the one that degrades"
+          },
+          {
+            "at": "write(\"parameters_ch3.csv\"",
+            "text": "2. give your new parameters numbers"
+          },
+          {
+            "at": "y0_ch3 =",
+            "text": "3. four species now, so four starting numbers"
+          }
+        ],
+        "tokens": [],
+        "solutions": [
+          {
+            "label": "Put the solution in the notebook",
+            "solutionIndex": 2
+          }
+        ],
+        "run": true,
+        "needs": null
+      },
+      {
+        "title": "Free Play Sandbox!",
+        "html": "<p>Congratulations! If you&#39;ve completed these challenges, you have built, perturbed, and extended your own ODE model in Julia.</p>\n<p>Use the highlighted sandbox cell to experiment freely:</p>\n<ul>\n<li>Add more biomolecular species or a branching pathway!</li>\n<li>Rename the biomolecules to real signalling proteins.</li>\n<li>Inspect <code>print(read(&quot;myCustomModel.jl&quot;, String))</code> to see how your CSV edits change the generated ODEs.</li>\n</ul>\n<p>Ready for <strong>modifiers</strong>, <strong>NF-κB / IκB feedback</strong>, and <strong>debugging Julia errors</strong>? Continue to <strong>Tutorial 2: Modifiers &amp; Induced Expression</strong>!</p>\n",
+        "target": {
+          "cell": 4,
+          "whole": true
+        },
+        "comments": [
+          {
+            "at": "# Free Play Sandbox",
+            "text": "anything goes: add species, rename them, branch the pathway"
+          }
+        ],
+        "tokens": [],
+        "solutions": [],
+        "run": true,
+        "needs": null
+      }
+    ]
+  },
+  "t2p1": {
+    "tutorial": 2,
+    "part": 1,
+    "title": "Modifiers & Induced Expression",
+    "notebook": "01-modifiers-and-induction.ipynb",
+    "steps": [
+      {
+        "title": "What are modifiers?",
+        "html": "<p>Welcome to <strong>Tutorial 2</strong>! In Tutorial 1 you built and modified models with <strong>substrates</strong> and <strong>products</strong>, but we left the <strong>Modifiers</strong> column empty in <code>reactions.csv</code>. Now let&#39;s unlock modifiers — one of the most important building blocks for realistic biological models!</p>\n<p>Suppose you want to model the transcription factor <strong>NF-κB</strong> (<code>NFkB</code>) inducing expression of its target gene <strong>IκB</strong> (<code>IkB</code>).</p>\n<p>It is tempting to draw a simple arrow straight from <code>NFkB</code> to <code>IkB</code>, just like <code>A → B</code> in Tutorial 1:</p>\n<p><figure><img src=\"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3NDAgMTY1IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IkluY29ycmVjdCBkaWFncmFtIHNob3dpbmcgTkZrQiBhcyBhIHN1YnN0cmF0ZSB0dXJuaW5nIGludG8gSWtCIj4KICA8ZGVmcz4KICAgIDxtYXJrZXIgaWQ9ImFyci1yZWQiIHZpZXdCb3g9IjAgMCAxMCAxMCIgcmVmWD0iOC41IiByZWZZPSI1IiBtYXJrZXJXaWR0aD0iNyIgbWFya2VySGVpZ2h0PSI3IiBvcmllbnQ9ImF1dG8tc3RhcnQtcmV2ZXJzZSI+CiAgICAgIDxwYXRoIGQ9Ik0gMCAxLjUgTCA5IDUgTCAwIDguNSB6IiBmaWxsPSIjYjkxYzFjIi8+CiAgICA8L21hcmtlcj4KICAgIDxmaWx0ZXIgaWQ9InNoLXciIHg9Ii0xMCUiIHk9Ii0xMCUiIHdpZHRoPSIxMjAlIiBoZWlnaHQ9IjEzMCUiPgogICAgICA8ZmVEcm9wU2hhZG93IGR4PSIwIiBkeT0iMiIgc3RkRGV2aWF0aW9uPSIzIiBmbG9vZC1jb2xvcj0iIzBmMTcyYSIgZmxvb2Qtb3BhY2l0eT0iMC4xMCIvPgogICAgPC9maWx0ZXI+CiAgPC9kZWZzPgoKICA8cmVjdCB4PSI0IiB5PSI0IiB3aWR0aD0iNzMyIiBoZWlnaHQ9IjE1NyIgcng9IjE0IiBmaWxsPSIjZmVmMmYyIiBzdHJva2U9IiNmZWNhY2EiIHN0cm9rZS13aWR0aD0iMS41Ii8+CgogIDwhLS0gQmFkZ2UgLS0+CiAgPHJlY3QgeD0iMjAiIHk9IjE2IiB3aWR0aD0iMjQ0IiBoZWlnaHQ9IjI0IiByeD0iMTIiIGZpbGw9IiNmZWUyZTIiIHN0cm9rZT0iI2ZjYTVhNSIvPgogIDx0ZXh0IHg9IjE0MiIgeT0iMzIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIC1hcHBsZS1zeXN0ZW0sIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEuNSIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzk5MWIxYiI+4pyXIEluY29ycmVjdDogY29uc3VtZXMgTkZrQjwvdGV4dD4KCiAgPCEtLSBTb3VyY2UgLS0+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNjIsIDkyKSIgc3Ryb2tlPSIjNjQ3NDhiIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiPgogICAgPGNpcmNsZSBjeD0iMCIgY3k9IjAiIHI9IjEzIi8+CiAgICA8bGluZSB4MT0iLTEwIiB5MT0iMTAiIHgyPSIxMCIgeTI9Ii0xMCIvPgogIDwvZz4KICA8bGluZSB4MT0iODAiIHkxPSI5MiIgeDI9IjE1NiIgeTI9IjkyIiBzdHJva2U9IiM2NDc0OGIiIHN0cm9rZS13aWR0aD0iMi4yIiBtYXJrZXItZW5kPSJ1cmwoI2Fyci1yZWQpIi8+CgogIDwhLS0gTkZrQiAtLT4KICA8ZyBmaWx0ZXI9InVybCgjc2gtdykiPgogICAgPHJlY3QgeD0iMTY0IiB5PSI2MiIgd2lkdGg9IjExMiIgaGVpZ2h0PSI2MCIgcng9IjEyIiBmaWxsPSIjMGVhNWU5IiBzdHJva2U9IiMwMjg0YzciIHN0cm9rZS13aWR0aD0iMiIvPgogIDwvZz4KICA8dGV4dCB4PSIyMjAiIHk9Ijk5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCAtYXBwbGUtc3lzdGVtLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjIyIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjZmZmZmZmIj5ORmtCPC90ZXh0PgoKICA8IS0tIE5Ga0IgLT4gSWtCIChXUk9ORykgLS0+CiAgPGxpbmUgeDE9IjI4MiIgeTE9IjkyIiB4Mj0iNDM4IiB5Mj0iOTIiIHN0cm9rZT0iI2I5MWMxYyIgc3Ryb2tlLXdpZHRoPSIyLjgiIHN0cm9rZS1kYXNoYXJyYXk9IjcgNCIgbWFya2VyLWVuZD0idXJsKCNhcnItcmVkKSIvPgogIDx0ZXh0IHg9IjM2MCIgeT0iNzYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIC1hcHBsZS1zeXN0ZW0sIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTIiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiM5OTFiMWIiPlR1cm5zIE5Ga0IgaW50byBJa0I/PC90ZXh0PgogIDx0ZXh0IHg9IjM2MCIgeT0iMTE0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCAtYXBwbGUtc3lzdGVtLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmaWxsPSIjN2YxZDFkIj4oTkZrQiBnZXRzIHVzZWQgdXAhKTwvdGV4dD4KCiAgPCEtLSBJa0IgLS0+CiAgPGcgZmlsdGVyPSJ1cmwoI3NoLXcpIj4KICAgIDxyZWN0IHg9IjQ0NiIgeT0iNjIiIHdpZHRoPSIxMTIiIGhlaWdodD0iNjAiIHJ4PSIxMiIgZmlsbD0iIzhiNWNmNiIgc3Ryb2tlPSIjN2MzYWVkIiBzdHJva2Utd2lkdGg9IjIiLz4KICA8L2c+CiAgPHRleHQgeD0iNTAyIiB5PSI5OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgLWFwcGxlLXN5c3RlbSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyMiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI2ZmZmZmZiI+SWtCPC90ZXh0PgoKICA8IS0tIElrQiAtPiBzaW5rIC0tPgogIDxsaW5lIHgxPSI1NjQiIHkxPSI5MiIgeDI9IjY0MCIgeTI9IjkyIiBzdHJva2U9IiM2NDc0OGIiIHN0cm9rZS13aWR0aD0iMi4yIiBtYXJrZXItZW5kPSJ1cmwoI2Fyci1yZWQpIi8+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNjY0LCA5MikiIHN0cm9rZT0iIzY0NzQ4YiIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIj4KICAgIDxjaXJjbGUgY3g9IjAiIGN5PSIwIiByPSIxMyIvPgogICAgPGxpbmUgeDE9Ii0xMCIgeTE9IjEwIiB4Mj0iMTAiIHkyPSItMTAiLz4KICA8L2c+Cjwvc3ZnPgo=\" alt=\"Incorrect diagram showing NFkB turning into IkB as a substrate\" loading=\"lazy\"><figcaption>Why <code>NFkB → IkB</code> is biologically wrong: it says <code>NFkB</code> is <em>consumed</em> to make <code>IkB</code>.</figcaption></figure></p>\n<p>While <code>IkB</code> would go up when <code>NFkB</code> goes up, that diagram literally means <strong><code>NFkB</code> turns into <code>IkB</code></strong> — which is <em>not</em> what happens in a cell! <code>NFkB</code> is <strong>not used up</strong> when it induces transcription of <code>IkB</code> (just like mRNA is not used up when it is translated into protein).</p>\n",
+        "target": null,
+        "comments": [],
+        "tokens": [],
+        "solutions": [],
+        "run": false,
+        "needs": null
+      },
+      {
+        "title": "Modifiers control the rate, not the node",
+        "html": "<p>Instead, we need <code>NFkB</code> to control the <strong>rate</strong> of <code>IkB</code> production <em>without</em> being a substrate. That is exactly what a <strong>modifier</strong> does!</p>\n<p><figure><img src=\"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3ODAgMjMwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IkNvcnJlY3QgbW9kaWZpZXIgZGlhZ3JhbXMgc2hvd2luZyBwcm9tb3Rpb24gKGNpcmNsZSBvbiBhIHN0aWNrKSBmb3IgTkZrQiBwcm9tb3RpbmcgSWtCIGV4cHJlc3Npb24sIGFuZCBpbmhpYml0aW9uIChmbGF0IFQtYmFyKSBmb3IgQSBpbmhpYml0aW5nIEIgZXhwcmVzc2lvbiI+CiAgPGRlZnM+CiAgICA8bWFya2VyIGlkPSJhcnItZGFyayIgdmlld0JveD0iMCAwIDEwIDEwIiByZWZYPSI4LjUiIHJlZlk9IjUiIG1hcmtlcldpZHRoPSI3IiBtYXJrZXJIZWlnaHQ9IjciIG9yaWVudD0iYXV0by1zdGFydC1yZXZlcnNlIj4KICAgICAgPHBhdGggZD0iTSAwIDEuNSBMIDkgNSBMIDAgOC41IHoiIGZpbGw9IiMzMzQxNTUiLz4KICAgIDwvbWFya2VyPgogICAgPGZpbHRlciBpZD0ic2gtYyIgeD0iLTEwJSIgeT0iLTEwJSIgd2lkdGg9IjEyMCUiIGhlaWdodD0iMTMwJSI+CiAgICAgIDxmZURyb3BTaGFkb3cgZHg9IjAiIGR5PSIyIiBzdGREZXZpYXRpb249IjMiIGZsb29kLWNvbG9yPSIjMGYxNzJhIiBmbG9vZC1vcGFjaXR5PSIwLjEwIi8+CiAgICA8L2ZpbHRlcj4KICA8L2RlZnM+CgogIDwhLS0gTGVmdCBQYW5lbDogUHJvbW90aW9uIChORmtCIHByb21vdGVzIElrQiBleHByZXNzaW9uKSAtLT4KICA8cmVjdCB4PSI0IiB5PSI0IiB3aWR0aD0iNDQ2IiBoZWlnaHQ9IjIyMiIgcng9IjE0IiBmaWxsPSIjZjBmZGY0IiBzdHJva2U9IiNiYmY3ZDAiIHN0cm9rZS13aWR0aD0iMS41Ii8+CiAgPHJlY3QgeD0iMTgiIHk9IjE2IiB3aWR0aD0iMzE2IiBoZWlnaHQ9IjI0IiByeD0iMTIiIGZpbGw9IiNkY2ZjZTciIHN0cm9rZT0iIzg2ZWZhYyIvPgogIDx0ZXh0IHg9IjE3NiIgeT0iMzIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIC1hcHBsZS1zeXN0ZW0sIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEuMiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzE2NjUzNCI+4pyTIFByb21vdGlvbiAobW9kaWZpZXIgcG9pbnRzIHRvIGFycm93KTwvdGV4dD4KCiAgPCEtLSBORmtCIG5vZGUgYXQgdG9wIC0tPgogIDxnIGZpbHRlcj0idXJsKCNzaC1jKSI+CiAgICA8cmVjdCB4PSIxMjgiIHk9IjU0IiB3aWR0aD0iMTEwIiBoZWlnaHQ9IjUwIiByeD0iMTEiIGZpbGw9IiMwZWE1ZTkiIHN0cm9rZT0iIzAyODRjNyIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPC9nPgogIDx0ZXh0IHg9IjE4MyIgeT0iODYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIC1hcHBsZS1zeXN0ZW0sIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjAiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZmZmZmYiPk5Ga0I8L3RleHQ+CgogIDwhLS0gUHJvbW90aW9uIHN0aWNrICsgb3Blbi9maWxsZWQgY2lyY2xlIHBvaW50aW5nIHRvIHJlYWN0aW9uIGFycm93IC0tPgogIDxsaW5lIHgxPSIxODMiIHkxPSIxMDQiIHgyPSIxODMiIHkyPSIxNjIiIHN0cm9rZT0iIzE1ODAzZCIgc3Ryb2tlLXdpZHRoPSIyLjUiLz4KICA8Y2lyY2xlIGN4PSIxODMiIGN5PSIxNjYiIHI9IjYiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iIzE1ODAzZCIgc3Ryb2tlLXdpZHRoPSIyLjUiLz4KICA8dGV4dCB4PSIyNDIiIHk9IjEzOCIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCAtYXBwbGUtc3lzdGVtLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExLjUiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiMxNTgwM2QiPnByb21vdGVzPC90ZXh0PgogIDx0ZXh0IHg9IjI0MiIgeT0iMTUyIiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIC1hcHBsZS1zeXN0ZW0sIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAuNSIgZmlsbD0iIzE2NjUzNCI+KG5vdCBjb25zdW1lZCEpPC90ZXh0PgoKICA8IS0tIEVtcHR5IHNvdXJjZSAtPiBJa0IgLS0+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNjQsIDE3OCkiIHN0cm9rZT0iIzY0NzQ4YiIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIj4KICAgIDxjaXJjbGUgY3g9IjAiIGN5PSIwIiByPSIxMyIvPgogICAgPGxpbmUgeDE9Ii0xMCIgeTE9IjEwIiB4Mj0iMTAiIHkyPSItMTAiLz4KICA8L2c+CiAgPGxpbmUgeDE9IjgyIiB5MT0iMTc4IiB4Mj0iMjk0IiB5Mj0iMTc4IiBzdHJva2U9IiMzMzQxNTUiIHN0cm9rZS13aWR0aD0iMi41IiBtYXJrZXItZW5kPSJ1cmwoI2Fyci1kYXJrKSIvPgogIDx0ZXh0IHg9IjE4MyIgeT0iMjAyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCAtYXBwbGUtc3lzdGVtLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmaWxsPSIjNDc1NTY5Ij5Ja0IgZXhwcmVzc2lvbiByZWFjdGlvbjwvdGV4dD4KCiAgPCEtLSBJa0Igbm9kZSAtLT4KICA8ZyBmaWx0ZXI9InVybCgjc2gtYykiPgogICAgPHJlY3QgeD0iMzA0IiB5PSIxNTAiIHdpZHRoPSIxMTAiIGhlaWdodD0iNTQiIHJ4PSIxMSIgZmlsbD0iIzhiNWNmNiIgc3Ryb2tlPSIjN2MzYWVkIiBzdHJva2Utd2lkdGg9IjIiLz4KICA8L2c+CiAgPHRleHQgeD0iMzU5IiB5PSIxODQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIC1hcHBsZS1zeXN0ZW0sIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjIiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZmZmZmYiPklrQjwvdGV4dD4KCiAgPCEtLSBSaWdodCBQYW5lbDogSW5oaWJpdGlvbiAoQSBpbmhpYml0cyBCIGV4cHJlc3Npb24pIC0tPgogIDxyZWN0IHg9IjQ2NiIgeT0iNCIgd2lkdGg9IjMxMCIgaGVpZ2h0PSIyMjIiIHJ4PSIxNCIgZmlsbD0iI2ZmZmJlYiIgc3Ryb2tlPSIjZmRlNjhhIiBzdHJva2Utd2lkdGg9IjEuNSIvPgogIDxyZWN0IHg9IjQ4MCIgeT0iMTYiIHdpZHRoPSIxOTYiIGhlaWdodD0iMjQiIHJ4PSIxMiIgZmlsbD0iI2ZlZjNjNyIgc3Ryb2tlPSIjZmNkMzRkIi8+CiAgPHRleHQgeD0iNTc4IiB5PSIzMiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgLWFwcGxlLXN5c3RlbSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMS41IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjOTI0MDBlIj5JbmhpYml0aW9uIChmbGF0IFQtYmFyKTwvdGV4dD4KCiAgPCEtLSBOb2RlIEEgLS0+CiAgPGcgZmlsdGVyPSJ1cmwoI3NoLWMpIj4KICAgIDxyZWN0IHg9IjU0NiIgeT0iNTQiIHdpZHRoPSI3NiIgaGVpZ2h0PSI1MCIgcng9IjExIiBmaWxsPSIjZjU5ZTBiIiBzdHJva2U9IiNkOTc3MDYiIHN0cm9rZS13aWR0aD0iMiIvPgogIDwvZz4KICA8dGV4dCB4PSI1ODQiIHk9Ijg2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCAtYXBwbGUtc3lzdGVtLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjIyIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjZmZmZmZmIj5BPC90ZXh0PgoKICA8IS0tIFQtYmFyIGluaGliaXRpb24gLS0+CiAgPGxpbmUgeDE9IjU4NCIgeTE9IjEwNCIgeDI9IjU4NCIgeTI9IjE2NiIgc3Ryb2tlPSIjYjQ1MzA5IiBzdHJva2Utd2lkdGg9IjIuNSIvPgogIDxsaW5lIHgxPSI1NzIiIHkxPSIxNjYiIHgyPSI1OTYiIHkyPSIxNjYiIHN0cm9rZT0iI2I0NTMwOSIgc3Ryb2tlLXdpZHRoPSIzLjIiLz4KICA8dGV4dCB4PSI2MDIiIHk9IjEzOCIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCAtYXBwbGUtc3lzdGVtLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExLjUiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiNiNDUzMDkiPmluaGliaXRzPC90ZXh0PgoKICA8IS0tIEVtcHR5IHNvdXJjZSAtPiBCIC0tPgogIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDUwNiwgMTc4KSIgc3Ryb2tlPSIjNjQ3NDhiIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiPgogICAgPGNpcmNsZSBjeD0iMCIgY3k9IjAiIHI9IjEyIi8+CiAgICA8bGluZSB4MT0iLTkiIHkxPSI5IiB4Mj0iOSIgeTI9Ii05Ii8+CiAgPC9nPgogIDxsaW5lIHgxPSI1MjQiIHkxPSIxNzgiIHgyPSI2NjAiIHkyPSIxNzgiIHN0cm9rZT0iIzMzNDE1NSIgc3Ryb2tlLXdpZHRoPSIyLjUiIG1hcmtlci1lbmQ9InVybCgjYXJyLWRhcmspIi8+CiAgPHRleHQgeD0iNTg0IiB5PSIyMDIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIC1hcHBsZS1zeXN0ZW0sIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM0NzU1NjkiPkIgZXhwcmVzc2lvbiBzbG93czwvdGV4dD4KCiAgPCEtLSBOb2RlIEIgLS0+CiAgPGcgZmlsdGVyPSJ1cmwoI3NoLWMpIj4KICAgIDxyZWN0IHg9IjY2OCIgeT0iMTUwIiB3aWR0aD0iNzYiIGhlaWdodD0iNTQiIHJ4PSIxMSIgZmlsbD0iIzEwYjk4MSIgc3Ryb2tlPSIjMDU5NjY5IiBzdHJva2Utd2lkdGg9IjIiLz4KICA8L2c+CiAgPHRleHQgeD0iNzA2IiB5PSIxODQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIC1hcHBsZS1zeXN0ZW0sIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjIiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZmZmZmYiPkI8L3RleHQ+Cjwvc3ZnPgo=\" alt=\"Correct modifier notation showing NFkB promoting IkB expression with a circle on a stick, and inhibition with a flat T-bar\" loading=\"lazy\"><figcaption><strong>Left:</strong> Promotion (circle on a stick) — <code>NFkB</code> increases the expression rate of <code>IkB</code> without being consumed. <strong>Right:</strong> Inhibition (flat T-bar) — as <code>A</code> increases, the expression rate of <code>B</code> decreases.</figcaption></figure></p>\n<div class=\"callout important\"><div class=\"callout-title\">Modifiers point to arrows, not nodes!</div><p>Notice that the modifier connects to the <strong>reaction arrow</strong>, not directly to the <code>IkB</code> box. <code>NFkB</code> doesn&#39;t turn into <code>IkB</code> — it controls <em>how fast</em> the expression reaction runs. Keeping this distinction clear becomes essential as models grow larger!</p>\n</div>\n\n",
+        "target": null,
+        "comments": [],
+        "tokens": [],
+        "solutions": [],
+        "run": false,
+        "needs": null
+      },
+      {
+        "title": "Our first model with a modifier (NFkB inducing IkB)",
+        "html": "<p>Remember every model is built from <strong>3 CSV files</strong>:</p>\n<ol>\n<li><strong><code>reactionsMod.csv</code></strong> — puts <code>NFkB</code> in the <strong><code>Modifiers</code></strong> column (leaving <code>Substrate</code> empty, since <code>IkB</code> is synthesized anew!).</li>\n<li><strong><code>ratelawsMod.csv</code></strong> — defines a new kinetic law called <code>Induced Expression</code> (highlighted in the notebook).</li>\n<li><strong><code>parametersMod.csv</code></strong> — sets numerical values for <code>k1_IkBexp</code> and <code>k2_IkBexp</code>.</li>\n</ol>\n",
+        "target": {
+          "cell": 1,
+          "from": "write(\"reactionsMod.csv\"",
+          "to": "Induced Expression , {k1}"
+        },
+        "comments": [
+          {
+            "at": ", IkB      , Induced Expression",
+            "text": "NFkB sits in the Modifiers column; Substrate stays empty"
+          },
+          {
+            "at": "Induced Expression , {k1}",
+            "text": "the new kinetic law: {k1} * ([Mod1] / ({k2} + [Mod1]))"
+          }
+        ],
+        "tokens": [],
+        "solutions": [],
+        "run": false,
+        "needs": null
+      },
+      {
+        "title": "Making sense of the Induced Expression maths",
+        "html": "<p>That rate law looks intimidating in a CSV cell, so let&#39;s write it out cleanly as mathematics:</p>\n<div class=\"math-display\"><math display=\"block\" class=\"tml-display\" style=\"display:block math;\"><mrow><mtext>Rate</mtext><mo>=</mo><msub><mi>k</mi><mn>1</mn></msub><mo>⋅</mo><mfrac><mrow><mo fence=\"true\" form=\"prefix\" stretchy=\"false\">[</mo><mtext>Mod1</mtext><mo fence=\"true\" form=\"postfix\" stretchy=\"false\">]</mo></mrow><mrow><msub><mi>k</mi><mn>2</mn></msub><mo>+</mo><mrow><mo fence=\"true\" form=\"prefix\" stretchy=\"false\">[</mo><mtext>Mod1</mtext><mo fence=\"true\" form=\"postfix\" stretchy=\"false\">]</mo></mrow></mrow></mfrac></mrow></math></div>\n<p>Here:</p>\n<ul>\n<li><strong><math><msub><mi>k</mi><mn>1</mn></msub></math></strong> is the <strong>maximum expression rate</strong> (bigger <math><msub><mi>k</mi><mn>1</mn></msub></math> → more <code>IkB</code> produced at full activation).</li>\n<li><strong>The fraction <math><mfrac><mrow><mo fence=\"true\" form=\"prefix\" stretchy=\"false\">[</mo><mtext>Mod1</mtext><mo fence=\"true\" form=\"postfix\" stretchy=\"false\">]</mo></mrow><mrow><msub><mi>k</mi><mn>2</mn></msub><mo>+</mo><mrow><mo fence=\"true\" form=\"prefix\" stretchy=\"false\">[</mo><mtext>Mod1</mtext><mo fence=\"true\" form=\"postfix\" stretchy=\"false\">]</mo></mrow></mrow></mfrac></math></strong> scales smoothly between <strong><math><mn>0</mn></math></strong> and <strong><math><mn>1</mn></math></strong> depending on how much modifier (<code>NFkB</code>) is present!<ul>\n<li>When <code>NFkB</code> is <strong>huge</strong> (say <code>99999</code>), <math><mrow><mfrac><mn>99999</mn><mrow><msub><mi>k</mi><mn>2</mn></msub><mo>+</mo><mn>99999</mn></mrow></mfrac><mo>≈</mo><mn>1</mn></mrow></math>, so <math><mrow><mtext>Rate</mtext><mo>≈</mo><msub><mi>k</mi><mn>1</mn></msub><mo>×</mo><mn>1</mn><mo>=</mo><msub><mi>k</mi><mn>1</mn></msub></mrow></math>.</li>\n<li>When <code>NFkB</code> is <strong>tiny</strong> (near <code>0</code>), <math><mrow><mfrac><mn>0</mn><mrow><msub><mi>k</mi><mn>2</mn></msub><mo>+</mo><mn>0</mn></mrow></mfrac><mo>=</mo><mn>0</mn></mrow></math>, so <math><mrow><mtext>Rate</mtext><mo>≈</mo><mn>0</mn></mrow></math>.</li>\n</ul>\n</li>\n</ul>\n<p>Let&#39;s visualize this rate law in Julia right now — run the highlighted cell.</p>\n",
+        "target": {
+          "cell": 0,
+          "from": "k1 = 20.0",
+          "to": "rates ="
+        },
+        "comments": [
+          {
+            "at": "k1 = 20.0",
+            "text": "k1: the maximum expression rate"
+          },
+          {
+            "at": "k2 = 5.0",
+            "text": "k2: the NFkB level that gives half of the maximum"
+          },
+          {
+            "at": "nfkb_vals =",
+            "text": "NFkB from 0 to 50 nM, in steps of 0.5"
+          },
+          {
+            "at": "rates =",
+            "text": "the expression rate for every NFkB value"
+          }
+        ],
+        "tokens": [],
+        "solutions": [],
+        "run": true,
+        "needs": null
+      },
+      {
+        "title": "Check your intuition on k1 and k2",
+        "html": "<p>Suppose <strong><math><mrow><msub><mi>k</mi><mn>1</mn></msub><mo>=</mo><mn>20</mn></mrow></math></strong> and <strong><math><mrow><msub><mi>k</mi><mn>2</mn></msub><mo>=</mo><mn>5</mn></mrow></math></strong>. Work out these three quick questions before checking the answers:</p>\n<p><strong>1. If there is almost no modifier (<code>NFkB ≈ 0</code>), what is the approximate rate of expression?</strong></p>\n<details class=\"drop hint\"><summary><span class=\"dot\"></span>Hint<svg class=\"chev\" width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" aria-hidden=\"true\"><path d=\"M4.5 2.5L8 6l-3.5 3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></summary><div class=\"drop-body\"><p>Plug <code>Mod1 = 0</code> into the numerator of <math><mfrac><mrow><mo fence=\"true\" form=\"prefix\" stretchy=\"false\">[</mo><mtext>Mod1</mtext><mo fence=\"true\" form=\"postfix\" stretchy=\"false\">]</mo></mrow><mrow><msub><mi>k</mi><mn>2</mn></msub><mo>+</mo><mrow><mo fence=\"true\" form=\"prefix\" stretchy=\"false\">[</mo><mtext>Mod1</mtext><mo fence=\"true\" form=\"postfix\" stretchy=\"false\">]</mo></mrow></mrow></mfrac></math>.</p>\n</div></details>\n\n\n\n\n\n<details class=\"drop answer\"><summary><span class=\"dot\"></span>Reveal answer<svg class=\"chev\" width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" aria-hidden=\"true\"><path d=\"M4.5 2.5L8 6l-3.5 3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></summary><div class=\"drop-body\"><p><strong>Basically <code>0</code>!</strong> Because <math><mrow><msub><mi>k</mi><mn>1</mn></msub><mo>×</mo><mfrac><mn>0</mn><mrow><mn>5</mn><mo>+</mo><mn>0</mn></mrow></mfrac><mo>=</mo><mn>20</mn><mo>×</mo><mn>0</mn><mo>=</mo><mn>0</mn></mrow></math>, regardless of what <math><msub><mi>k</mi><mn>1</mn></msub></math> is.</p>\n</div></details>\n\n\n\n<p><strong>2. If there is a huge amount of modifier (<code>NFkB = 99999</code>), what is the approximate rate of expression?</strong></p>\n<details class=\"drop hint\"><summary><span class=\"dot\"></span>Hint<svg class=\"chev\" width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" aria-hidden=\"true\"><path d=\"M4.5 2.5L8 6l-3.5 3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></summary><div class=\"drop-body\"><p>What is <math><mfrac><mn>99999</mn><mrow><mn>5</mn><mo>+</mo><mn>99999</mn></mrow></mfrac></math> close to?</p>\n</div></details>\n\n\n\n\n\n<details class=\"drop answer\"><summary><span class=\"dot\"></span>Reveal answer<svg class=\"chev\" width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" aria-hidden=\"true\"><path d=\"M4.5 2.5L8 6l-3.5 3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></summary><div class=\"drop-body\"><p><strong>Basically <code>20</code>!</strong> The fraction is <math><mrow><mfrac><mn>99999</mn><mn>100004</mn></mfrac><mo>≈</mo><mn>0.99995</mn><mo>≈</mo><mn>1</mn></mrow></math>, so the rate approaches <math><mrow><msub><mi>k</mi><mn>1</mn></msub><mo>×</mo><mn>1</mn><mo>=</mo><mn>20</mn></mrow></math> (the maximum expression rate).</p>\n</div></details>\n\n\n\n<p><strong>3. If there is exactly <code>5 nM</code> of modifier (<code>NFkB = 5</code>, equal to <math><msub><mi>k</mi><mn>2</mn></msub></math>), what is the rate of expression?</strong></p>\n<details class=\"drop hint\"><summary><span class=\"dot\"></span>Hint<svg class=\"chev\" width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" aria-hidden=\"true\"><path d=\"M4.5 2.5L8 6l-3.5 3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></summary><div class=\"drop-body\"><p>Substitute <code>Mod1 = 5</code> and <code>k2 = 5</code> into <math><mfrac><mrow><mo fence=\"true\" form=\"prefix\" stretchy=\"false\">[</mo><mtext>Mod1</mtext><mo fence=\"true\" form=\"postfix\" stretchy=\"false\">]</mo></mrow><mrow><msub><mi>k</mi><mn>2</mn></msub><mo>+</mo><mrow><mo fence=\"true\" form=\"prefix\" stretchy=\"false\">[</mo><mtext>Mod1</mtext><mo fence=\"true\" form=\"postfix\" stretchy=\"false\">]</mo></mrow></mrow></mfrac></math> first!</p>\n</div></details>\n\n\n\n\n\n<details class=\"drop answer\"><summary><span class=\"dot\"></span>Reveal answer<svg class=\"chev\" width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" aria-hidden=\"true\"><path d=\"M4.5 2.5L8 6l-3.5 3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></summary><div class=\"drop-body\"><p><strong><code>10</code> (half of <math><msub><mi>k</mi><mn>1</mn></msub></math>)!</strong> When <math><mrow><mrow><mo fence=\"true\" form=\"prefix\" stretchy=\"false\">[</mo><mtext>Mod1</mtext><mo fence=\"true\" form=\"postfix\" stretchy=\"false\">]</mo></mrow><mo>=</mo><msub><mi>k</mi><mn>2</mn></msub></mrow></math>, the fraction is <math><mrow><mfrac><mn>5</mn><mrow><mn>5</mn><mo>+</mo><mn>5</mn></mrow></mfrac><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow></math>, so <math><mrow><mtext>Rate</mtext><mo>=</mo><mn>20</mn><mo>×</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>=</mo><mn>10</mn></mrow></math>.</p>\n<p>That&#39;s the intuitive meaning of <strong><math><msub><mi>k</mi><mn>2</mn></msub></math></strong>: it is the modifier concentration that produces <strong>half-maximal</strong> expression!</p>\n</div></details>\n\n",
+        "target": {
+          "cell": 0,
+          "from": "k1 = 20.0",
+          "to": "k2 = 5.0"
+        },
+        "comments": [
+          {
+            "at": "k1 = 20.0",
+            "text": "try other values here and re-run to watch the curve change"
+          }
+        ],
+        "tokens": [],
+        "solutions": [],
+        "run": true,
+        "needs": null
+      },
+      {
+        "title": "Create the three modifier CSV files",
+        "html": "<p>Run the highlighted cell to save <code>reactionsMod.csv</code>, <code>ratelawsMod.csv</code>, and <code>parametersMod.csv</code> (with max expression <math><mrow><msub><mi>k</mi><mn>1</mn></msub><mo>=</mo><mn>20</mn></mrow></math> and half-max concentration <math><mrow><msub><mi>k</mi><mn>2</mn></msub><mo>=</mo><mn>5</mn></mrow></math>) into your workspace!</p>\n<p>The three files appear in the file browser as soon as the cell finishes.</p>\n",
+        "target": {
+          "cell": 1,
+          "whole": true
+        },
+        "comments": [
+          {
+            "at": "write(\"reactionsMod.csv\"",
+            "text": "one reaction: NFkB induces IkB"
+          },
+          {
+            "at": "write(\"ratelawsMod.csv\"",
+            "text": "the Induced Expression recipe"
+          },
+          {
+            "at": "write(\"parametersMod.csv\"",
+            "text": "k1 = 20 (max rate), k2 = 5 (half-max)"
+          }
+        ],
+        "tokens": [],
+        "solutions": [],
+        "run": true,
+        "needs": null
+      },
+      {
+        "title": "Challenge: Run your first model with a modifier!",
+        "html": "<p>The highlighted cell contains the <strong>original Tutorial 1 Toy Model runner code</strong>.</p>\n<p>Adapt it yourself to:</p>\n<ol>\n<li>Point to <code>reactionsMod.csv</code>, <code>parametersMod.csv</code>, and <code>ratelawsMod.csv</code> (and generate <code>modModel.jl</code>).</li>\n<li>Set the initial conditions to <strong>10 nM of <code>NFkB</code></strong> and <strong>0 nM of <code>IkB</code></strong> <em>(be careful to check the order of species in <code>syms</code>!)</em>.</li>\n<li>Run the simulation for 60 minutes and plot the result! What does <strong><code>IkB</code></strong> do over time? What does <strong><code>NFkB</code></strong> do over time?</li>\n</ol>\n<details class=\"drop hint\"><summary><span class=\"dot\"></span>Hint<svg class=\"chev\" width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" aria-hidden=\"true\"><path d=\"M4.5 2.5L8 6l-3.5 3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></summary><div class=\"drop-body\"><ol>\n<li>Update the four filenames (<code>reactionsMod.csv</code>, <code>ratelawsMod.csv</code>, <code>parametersMod.csv</code>, <code>modModel.jl</code>) and update <code>ODEFunction(toyModel)</code> → <code>ODEFunction(modModel)</code>.</li>\n<li>Check the printed <code>syms</code> order! <code>CSV2Model</code> lists products (<code>IkB</code>) before modifiers (<code>NFkB</code>), so <code>syms</code> is <code>[&quot;IkB&quot;, &quot;NFkB&quot;]</code> — meaning <code>y0</code> has <strong>2</strong> entries: <code>[IkB_0, NFkB_0]</code>, NOT <code>[NFkB_0, IkB_0]</code>!</li>\n</ol>\n</div></details>\n\n\n\n\n\n<details class=\"drop solution\"><summary><span class=\"dot\"></span>Reveal solution<svg class=\"chev\" width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" aria-hidden=\"true\"><path d=\"M4.5 2.5L8 6l-3.5 3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></summary><div class=\"drop-body\"><ol>\n<li>Change the three CSV filenames to <code>reactionsMod.csv</code>, <code>ratelawsMod.csv</code>, and <code>parametersMod.csv</code>, and set <code>thisModelName = &quot;modModel.jl&quot;</code>.</li>\n<li>Change <code>ODEFunction(toyModel)</code> to <code>ODEFunction(modModel)</code>.</li>\n<li>Because <code>syms</code> is <code>[&quot;IkB&quot;, &quot;NFkB&quot;]</code>, set <code>y0 = [0.0, 10.0]</code> (0 nM <code>IkB</code>, 10 nM <code>NFkB</code>).</li>\n<li>When you run it, <strong><code>NFkB</code> stays flat at 10 nM</strong> (it is a modifier, not consumed!) while <strong><code>IkB</code> increases forever in a straight line</strong> (at rate <math><mrow><mn>20</mn><mo>×</mo><mfrac><mn>10</mn><mrow><mn>5</mn><mo>+</mo><mn>10</mn></mrow></mfrac><mo>=</mo><mn>13.33</mn><mtext> nM/min</mtext></mrow></math>) because nothing degrades <code>IkB</code> yet!</li>\n</ol>\n<div class=\"apply-row\"><button class=\"apply-btn\" data-apply=\"0\"></button><span class=\"apply-note\">Typed into the highlighted cell. You can undo it.</span></div>\n</div></details>\n\n",
+        "target": {
+          "cell": 2,
+          "whole": true
+        },
+        "comments": [
+          {
+            "at": "reactionsFile =",
+            "text": "1. point these at the three Mod files, and name the model modModel.jl"
+          },
+          {
+            "at": "y0 =",
+            "text": "2. 10 nM of NFkB and 0 nM of IkB: check the order printed in syms!"
+          },
+          {
+            "at": "prob = ODEProblem",
+            "text": "the model function is named after the .jl file"
+          }
+        ],
+        "tokens": [
+          {
+            "at": "prob = ODEProblem",
+            "text": "toyModel"
+          }
+        ],
+        "solutions": [
+          {
+            "label": "Put the solution in the notebook",
+            "solutionIndex": 0
+          }
+        ],
+        "run": true,
+        "needs": null
+      },
+      {
+        "title": "Dealing with errors",
+        "html": "<p>Don&#39;t worry when you get errors trying something new — it happens to everyone, and Julia error messages can look intimidating at first!</p>\n<p><strong>Most errors boil down to typos.</strong> Look at the deliberate bug in the highlighted cell, run it, and read the very top line of the error message:</p>\n<ul>\n<li>It says <strong><code>UndefVarError: sols not defined</code></strong>, and the stack trace points right to the line that failed!</li>\n<li>Can you spot the typo and fix it?</li>\n</ul>\n<details class=\"drop hint\"><summary><span class=\"dot\"></span>Hint<svg class=\"chev\" width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" aria-hidden=\"true\"><path d=\"M4.5 2.5L8 6l-3.5 3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></summary><div class=\"drop-body\"><p>Look at the exact variable name in the error: <code>UndefVarError: sols not defined</code>. What did we actually name our solution variable in the cell above?</p>\n</div></details>\n\n\n\n\n\n<details class=\"drop solution\"><summary><span class=\"dot\"></span>Reveal solution<svg class=\"chev\" width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" aria-hidden=\"true\"><path d=\"M4.5 2.5L8 6l-3.5 3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></summary><div class=\"drop-body\"><p>Earlier we saved the ODE solution as <strong><code>sol</code></strong> (singular), but the plotting line asked for <strong><code>sols</code></strong> (plural)! Making the spelling consistent fixes the error immediately.</p>\n<div class=\"apply-row\"><button class=\"apply-btn\" data-apply=\"0\"></button><span class=\"apply-note\">Typed into the highlighted cell. You can undo it.</span></div>\n</div></details>\n\n\n\n<p>Now that you&#39;ve mastered modifiers and error messages, head to <strong>2. Modifier Challenges (NF-κB / IκB)</strong> to build a realistic feedback pathway!</p>\n",
+        "target": {
+          "cell": 3,
+          "whole": true
+        },
+        "comments": [
+          {
+            "at": "plot(sols",
+            "text": "run it, read the top line of the error, then fix the typo"
+          }
+        ],
+        "tokens": [
+          {
+            "at": "plot(sols",
+            "text": "sols"
+          }
+        ],
+        "solutions": [
+          {
+            "label": "Put the fix in the notebook",
+            "patch": [
+              {
+                "find": "plot(sols,",
+                "replace": "plot(sol,"
+              }
+            ]
+          }
+        ],
+        "run": true,
+        "needs": null
+      }
+    ]
+  },
+  "t2p2": {
+    "tutorial": 2,
+    "part": 2,
+    "title": "Modifier Challenges (NF-κB / IκB Pathway)",
+    "notebook": "02-modifier-challenges.ipynb",
+    "steps": [
+      {
+        "title": "Modifier Challenges",
+        "html": "<p>These three challenges are <strong>genuinely hard</strong> — give them a real try, use the <strong>Hint</strong> dropdowns when you want a clue, and don&#39;t hesitate to talk to Simon when you get stuck!</p>\n<p>For every challenge, the code cell starts with the <strong>original unmodified model</strong> so you can build the changes yourself step by step.</p>\n<p>First, load the Julia packages.</p>\n",
+        "target": {
+          "cell": 0,
+          "whole": true
+        },
+        "comments": [
+          {
+            "at": "using DifferentialEquations",
+            "text": "run this cell first"
+          }
+        ],
+        "tokens": [],
+        "solutions": [],
+        "run": true,
+        "needs": null
+      },
+      {
+        "title": "Challenge 1: Stop IkB increasing forever",
+        "html": "<p>In our first modifier model, <code>IkB</code> climbs upward forever because there is nothing removing it!</p>\n<p><strong>Your task:</strong> Add reactions for the <strong>basal expression</strong> and <strong>degradation</strong> of <code>IkB</code> (refer back to how constant expression and mass-action degradation were modelled in Tutorial 1) so that <code>IkB</code> settles to a realistic steady state!</p>\n<details class=\"drop hint\"><summary><span class=\"dot\"></span>Hint<svg class=\"chev\" width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" aria-hidden=\"true\"><path d=\"M4.5 2.5L8 6l-3.5 3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></summary><div class=\"drop-body\"><p>You need to update all three CSV tables:</p>\n<ol>\n<li><strong><code>ratelaws_t2c1.csv</code></strong>: Bring back <code>Constant Exp</code> (<code>{k1}</code>) and <code>Mass Action with substrate</code> (<code>[S1] * {k1}</code>) from Tutorial 1.</li>\n<li><strong><code>reactions_t2c1.csv</code></strong>: Add one row for basal expression of <code>IkB</code> (empty substrate, product <code>IkB</code>) and one row for degradation of <code>IkB</code> (substrate <code>IkB</code>, empty product).</li>\n<li><strong><code>parameters_t2c1.csv</code></strong>: Give numerical values to your new basal expression and degradation parameters (e.g. <code>k1_IkBbasal = 0.5</code>, <code>k1_IkBdeg = 0.2</code>).</li>\n</ol>\n</div></details>\n\n\n\n\n\n<details class=\"drop solution\"><summary><span class=\"dot\"></span>Reveal solution<svg class=\"chev\" width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" aria-hidden=\"true\"><path d=\"M4.5 2.5L8 6l-3.5 3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></summary><div class=\"drop-body\"><ol>\n<li>Add <code>Constant Exp</code> and <code>Mass Action with substrate</code> to <code>ratelaws_t2c1.csv</code>.</li>\n<li>Add basal synthesis (<code>,IkB,Constant Exp,,k1_IkBbasal</code>) and degradation (<code>IkB,,Mass Action with substrate,,k1_IkBdeg</code>) to <code>reactions_t2c1.csv</code>.</li>\n<li>Add <code>k1_IkBbasal,0.5</code> and <code>k1_IkBdeg,0.2</code> to <code>parameters_t2c1.csv</code>.</li>\n<li>Re-run the cell — <code>IkB</code> now rises smoothly and levels off at a finite steady state!</li>\n</ol>\n<div class=\"apply-row\"><button class=\"apply-btn\" data-apply=\"0\"></button><span class=\"apply-note\">Typed into the highlighted cell. You can undo it.</span></div>\n</div></details>\n\n",
+        "target": {
+          "cell": 1,
+          "whole": true
+        },
+        "comments": [
+          {
+            "at": "write(\"ratelaws_t2c1.csv\"",
+            "text": "bring back Constant Exp and Mass Action from Tutorial 1"
+          },
+          {
+            "at": "write(\"reactions_t2c1.csv\"",
+            "text": "add a basal expression row and a degradation row for IkB"
+          },
+          {
+            "at": "write(\"parameters_t2c1.csv\"",
+            "text": "numbers for your two new parameters"
+          }
+        ],
+        "tokens": [],
+        "solutions": [
+          {
+            "label": "Put the solution in the notebook",
+            "solutionIndex": 0
+          }
+        ],
+        "run": true,
+        "needs": null
+      },
+      {
+        "title": "Challenge 2: Model NFkB and IkB binding and unbinding",
+        "html": "<p>In real cells, <code>IkB</code> is the <strong>inhibitor of NF-κB</strong> — it binds directly to <code>NFkB</code> to form an inactive <strong><code>NFkB_IkB</code></strong> complex, creating a negative feedback loop!</p>\n<p><figure><img src=\"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3NjAgMjE1IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9Ik5Ga0IgYW5kIElrQiByZXZlcnNpYmxlIGJpbmRpbmcgYW5kIHVuYmluZGluZyB0byBmb3JtIHRoZSBORmtCX0lrQiBjb21wbGV4Ij4KICA8ZGVmcz4KICAgIDxtYXJrZXIgaWQ9ImFyci1iIiB2aWV3Qm94PSIwIDAgMTAgMTAiIHJlZlg9IjguNSIgcmVmWT0iNSIgbWFya2VyV2lkdGg9IjciIG1hcmtlckhlaWdodD0iNyIgb3JpZW50PSJhdXRvLXN0YXJ0LXJldmVyc2UiPgogICAgICA8cGF0aCBkPSJNIDAgMS41IEwgOSA1IEwgMCA4LjUgeiIgZmlsbD0iIzMzNDE1NSIvPgogICAgPC9tYXJrZXI+CiAgICA8ZmlsdGVyIGlkPSJzaC1iIiB4PSItMTAlIiB5PSItMTAlIiB3aWR0aD0iMTIwJSIgaGVpZ2h0PSIxMzAlIj4KICAgICAgPGZlRHJvcFNoYWRvdyBkeD0iMCIgZHk9IjIiIHN0ZERldmlhdGlvbj0iMyIgZmxvb2QtY29sb3I9IiMwZjE3MmEiIGZsb29kLW9wYWNpdHk9IjAuMTAiLz4KICAgIDwvZmlsdGVyPgogIDwvZGVmcz4KCiAgPHJlY3QgeD0iNCIgeT0iNCIgd2lkdGg9Ijc1MiIgaGVpZ2h0PSIyMDciIHJ4PSIxNCIgZmlsbD0iI2Y4ZmFmYyIgc3Ryb2tlPSIjZTJlOGYwIiBzdHJva2Utd2lkdGg9IjEuNSIvPgoKICA8IS0tIE5Ga0IgLS0+CiAgPGcgZmlsdGVyPSJ1cmwoI3NoLWIpIj4KICAgIDxyZWN0IHg9IjY4IiB5PSIzNCIgd2lkdGg9IjExOCIgaGVpZ2h0PSI1NCIgcng9IjEyIiBmaWxsPSIjMGVhNWU5IiBzdHJva2U9IiMwMjg0YzciIHN0cm9rZS13aWR0aD0iMiIvPgogIDwvZz4KICA8dGV4dCB4PSIxMjciIHk9IjY4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCAtYXBwbGUtc3lzdGVtLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjIyIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjZmZmZmZmIj5ORmtCPC90ZXh0PgoKICA8IS0tIFBsdXMgc2lnbiAtLT4KICA8dGV4dCB4PSIxMjciIHk9IjExNCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgLWFwcGxlLXN5c3RlbSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyMiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzY0NzQ4YiI+KzwvdGV4dD4KCiAgPCEtLSBJa0IgLS0+CiAgPGcgZmlsdGVyPSJ1cmwoI3NoLWIpIj4KICAgIDxyZWN0IHg9IjY4IiB5PSIxMjgiIHdpZHRoPSIxMTgiIGhlaWdodD0iNTQiIHJ4PSIxMiIgZmlsbD0iIzhiNWNmNiIgc3Ryb2tlPSIjN2MzYWVkIiBzdHJva2Utd2lkdGg9IjIiLz4KICA8L2c+CiAgPHRleHQgeD0iMTI3IiB5PSIxNjIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIC1hcHBsZS1zeXN0ZW0sIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjIiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZmZmZmYiPklrQjwvdGV4dD4KCiAgPCEtLSBCaW5kaW5nIGFycm93ICh0b3ApIC0tPgogIDxsaW5lIHgxPSIyMTQiIHkxPSI4OCIgeDI9IjQ2NiIgeTI9Ijg4IiBzdHJva2U9IiMwZjc2NmUiIHN0cm9rZS13aWR0aD0iMi42IiBtYXJrZXItZW5kPSJ1cmwoI2Fyci1iKSIvPgogIDx0ZXh0IHg9IjM0MCIgeT0iNjgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIC1hcHBsZS1zeXN0ZW0sIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMwZjc2NmUiPkJpbmRpbmcgKDIgc3Vic3RyYXRlcyk8L3RleHQ+CiAgPHRleHQgeD0iMzQwIiB5PSI4MiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9InVpLW1vbm9zcGFjZSwgbW9ub3NwYWNlIiBmb250LXNpemU9IjExLjUiIGZpbGw9IiMxMTVlNTkiPltTMV0gKiBbUzJdICoge2tvbn08L3RleHQ+CgogIDwhLS0gVW5iaW5kaW5nIGFycm93IChib3R0b20pIC0tPgogIDxsaW5lIHgxPSI0NzQiIHkxPSIxMjYiIHgyPSIyMjIiIHkyPSIxMjYiIHN0cm9rZT0iI2I0NTMwOSIgc3Ryb2tlLXdpZHRoPSIyLjYiIG1hcmtlci1lbmQ9InVybCgjYXJyLWIpIi8+CiAgPHRleHQgeD0iMzQwIiB5PSIxNDgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIC1hcHBsZS1zeXN0ZW0sIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNiNDUzMDkiPlVuYmluZGluZyAoMSBzdWJzdHJhdGUg4oaSIDIgcHJvZHVjdHMpPC90ZXh0PgogIDx0ZXh0IHg9IjM0MCIgeT0iMTY0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0idWktbW9ub3NwYWNlLCBtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTEuNSIgZmlsbD0iIzkyNDAwZSI+W1MxXSAqIHtrb2ZmfTwvdGV4dD4KCiAgPCEtLSBDb21wbGV4IE5Ga0JfSWtCIC0tPgogIDxnIGZpbHRlcj0idXJsKCNzaC1iKSI+CiAgICA8cmVjdCB4PSI0OTIiIHk9Ijc0IiB3aWR0aD0iMTk2IiBoZWlnaHQ9IjY2IiByeD0iMTQiIGZpbGw9IiMxMGI5ODEiIHN0cm9rZT0iIzA1OTY2OSIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPC9nPgogIDx0ZXh0IHg9IjU5MCIgeT0iMTE0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCAtYXBwbGUtc3lzdGVtLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjIyIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjZmZmZmZmIj5ORmtCX0lrQjwvdGV4dD4KICA8dGV4dCB4PSI1OTAiIHk9IjE2MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgLWFwcGxlLXN5c3RlbSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMS41IiBmaWxsPSIjNDc1NTY5Ij4oc2VxdWVzdGVyZWQgY29tcGxleCk8L3RleHQ+Cjwvc3ZnPgo=\" alt=\"Reversible binding and unbinding of NFkB and IkB into NFkB_IkB complex\" loading=\"lazy\"><figcaption>Model reversible binding as <strong>two separate reactions</strong>: binding (<code>NFkB + IkB → NFkB_IkB</code>) and unbinding (<code>NFkB_IkB → NFkB + IkB</code>).</figcaption></figure></p>\n<p><strong>Your task:</strong> Starting from the steady-state <code>IkB</code> model in the highlighted cell, add <strong>binding</strong> and <strong>unbinding</strong> between <code>NFkB</code> and <code>IkB</code>!</p>\n<details class=\"drop hint\"><summary><span class=\"dot\"></span>Hint<svg class=\"chev\" width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" aria-hidden=\"true\"><path d=\"M4.5 2.5L8 6l-3.5 3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></summary><div class=\"drop-body\"><ol>\n<li>Add a new rate law with <strong>two substrates</strong> for binding: <code>[S1] * [S2] * {kon}</code> (remember parameters use <strong>curly braces <code>{}</code></strong> in <code>CSV2Model</code>!).</li>\n<li>For unbinding, you can reuse <code>Mass Action with substrate</code> (<code>[S1] * {k1}</code>).</li>\n<li>In <code>reactions_t2c2.csv</code>, separate multiple substrates or multiple products with a <strong>space</strong>: e.g. <code>NFkB IkB</code> as substrates for binding (product: <code>NFkB_IkB</code>), and <code>NFkB_IkB</code> as substrate for unbinding (products: <code>NFkB IkB</code>).</li>\n<li>Don&#39;t forget to add a 3rd initial condition (<code>0.0</code>) to <code>y0_c2</code> for <code>NFkB_IkB</code>!</li>\n</ol>\n</div></details>\n\n\n\n\n\n<details class=\"drop solution\"><summary><span class=\"dot\"></span>Reveal solution<svg class=\"chev\" width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" aria-hidden=\"true\"><path d=\"M4.5 2.5L8 6l-3.5 3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></summary><div class=\"drop-body\"><ol>\n<li>Add <code>Mass Action Binding,[S1] * [S2] * {kon}</code> to <code>ratelaws_t2c2.csv</code>.</li>\n<li>Add two reactions to <code>reactions_t2c2.csv</code>:<ul>\n<li>Binding: <code>NFkB IkB,NFkB_IkB,Mass Action Binding,,kon_NFkBIkB</code></li>\n<li>Unbinding: <code>NFkB_IkB,NFkB IkB,Mass Action with substrate,,k1_NFkBIkBoff</code></li>\n</ul>\n</li>\n<li>Add <code>kon_NFkBIkB,0.5</code> and <code>k1_NFkBIkBoff,0.05</code> to <code>parameters_t2c2.csv</code>.</li>\n<li>Update <code>y0_c2 = [0.0, 10.0, 0.0]</code> for <code>[&quot;IkB&quot;, &quot;NFkB&quot;, &quot;NFkB_IkB&quot;]</code>.</li>\n<li>Notice what happens when you run it: as <code>NFkB</code> induces <code>IkB</code>, the newly made <code>IkB</code> binds free <code>NFkB</code> into <code>NFkB_IkB</code>, pulling free <code>NFkB</code> back down — negative feedback in action!</li>\n</ol>\n<div class=\"apply-row\"><button class=\"apply-btn\" data-apply=\"0\"></button><span class=\"apply-note\">Typed into the highlighted cell. You can undo it.</span></div>\n</div></details>\n\n",
+        "target": {
+          "cell": 2,
+          "whole": true
+        },
+        "comments": [
+          {
+            "at": "write(\"ratelaws_t2c2.csv\"",
+            "text": "add a binding law with two substrates"
+          },
+          {
+            "at": "write(\"reactions_t2c2.csv\"",
+            "text": "add binding (NFkB IkB → NFkB_IkB) and unbinding rows"
+          },
+          {
+            "at": "write(\"parameters_t2c2.csv\"",
+            "text": "on- and off-rate numbers"
+          },
+          {
+            "at": "y0_c2 =",
+            "text": "a third species now: NFkB_IkB starts at 0"
+          }
+        ],
+        "tokens": [],
+        "solutions": [
+          {
+            "label": "Put the solution in the notebook",
+            "solutionIndex": 1
+          }
+        ],
+        "run": true,
+        "needs": null
+      },
+      {
+        "title": "Challenge 3: Add IkB mRNA (NFkB → IkB_mRNA → IkB protein)",
+        "html": "<p><code>NFkB</code> doesn&#39;t directly synthesize <code>IkB</code> protein — it induces <strong><code>IkB</code> mRNA</strong> (<code>IkB_mRNA</code>), which is then translated into <strong><code>IkB</code> protein</strong>!</p>\n<p><figure><img src=\"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MjAgMjY1IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9Ik5Ga0IgdHJhbnNjcmlwdGlvbmFsbHkgaW5kdWNlcyBJa0IgbVJOQSwgd2hpY2ggdHJhbnNsYXRlcyBpbnRvIElrQiBwcm90ZWluLCB3aXRoIGRlZ3JhZGF0aW9uIG9mIGJvdGggbVJOQSBhbmQgcHJvdGVpbiI+CiAgPGRlZnM+CiAgICA8bWFya2VyIGlkPSJhcnItbSIgdmlld0JveD0iMCAwIDEwIDEwIiByZWZYPSI4LjUiIHJlZlk9IjUiIG1hcmtlcldpZHRoPSI3IiBtYXJrZXJIZWlnaHQ9IjciIG9yaWVudD0iYXV0by1zdGFydC1yZXZlcnNlIj4KICAgICAgPHBhdGggZD0iTSAwIDEuNSBMIDkgNSBMIDAgOC41IHoiIGZpbGw9IiMzMzQxNTUiLz4KICAgIDwvbWFya2VyPgogICAgPGZpbHRlciBpZD0ic2gtbSIgeD0iLTEwJSIgeT0iLTEwJSIgd2lkdGg9IjEyMCUiIGhlaWdodD0iMTMwJSI+CiAgICAgIDxmZURyb3BTaGFkb3cgZHg9IjAiIGR5PSIyIiBzdGREZXZpYXRpb249IjMiIGZsb29kLWNvbG9yPSIjMGYxNzJhIiBmbG9vZC1vcGFjaXR5PSIwLjEwIi8+CiAgICA8L2ZpbHRlcj4KICA8L2RlZnM+CgogIDxyZWN0IHg9IjQiIHk9IjQiIHdpZHRoPSI4MTIiIGhlaWdodD0iMjU3IiByeD0iMTQiIGZpbGw9IiNmOGZhZmMiIHN0cm9rZT0iI2UyZThmMCIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KCiAgPCEtLSBORmtCICh0b3AgbGVmdCkgLS0+CiAgPGcgZmlsdGVyPSJ1cmwoI3NoLW0pIj4KICAgIDxyZWN0IHg9IjkyIiB5PSIyNCIgd2lkdGg9IjExNiIgaGVpZ2h0PSI1MiIgcng9IjExIiBmaWxsPSIjMGVhNWU5IiBzdHJva2U9IiMwMjg0YzciIHN0cm9rZS13aWR0aD0iMiIvPgogIDwvZz4KICA8dGV4dCB4PSIxNTAiIHk9IjU3IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCAtYXBwbGUtc3lzdGVtLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjIxIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjZmZmZmZmIj5ORmtCPC90ZXh0PgoKICA8IS0tIE5Ga0IgcHJvbW90ZXMgSWtCX21STkEgc3ludGhlc2lzIC0tPgogIDxsaW5lIHgxPSIxNTAiIHkxPSI3NiIgeDI9IjE1MCIgeTI9IjEyOCIgc3Ryb2tlPSIjMTU4MDNkIiBzdHJva2Utd2lkdGg9IjIuNSIvPgogIDxjaXJjbGUgY3g9IjE1MCIgY3k9IjEzMiIgcj0iNiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMTU4MDNkIiBzdHJva2Utd2lkdGg9IjIuNSIvPgogIDx0ZXh0IHg9IjE2NCIgeT0iMTA2IiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCAtYXBwbGUtc3lzdGVtLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExLjUiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiMxNTgwM2QiPmluZHVjZXMgdHJhbnNjcmlwdGlvbjwvdGV4dD4KCiAgPCEtLSBTb3VyY2UgLT4gSWtCX21STkEgLS0+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTYsIDE0NikiIHN0cm9rZT0iIzY0NzQ4YiIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIj4KICAgIDxjaXJjbGUgY3g9IjAiIGN5PSIwIiByPSIxMiIvPgogICAgPGxpbmUgeDE9Ii05IiB5MT0iOSIgeDI9IjkiIHkyPSItOSIvPgogIDwvZz4KICA8bGluZSB4MT0iNzQiIHkxPSIxNDYiIHgyPSIyMzYiIHkyPSIxNDYiIHN0cm9rZT0iIzMzNDE1NSIgc3Ryb2tlLXdpZHRoPSIyLjUiIG1hcmtlci1lbmQ9InVybCgjYXJyLW0pIi8+CgogIDwhLS0gSWtCX21STkEgLS0+CiAgPGcgZmlsdGVyPSJ1cmwoI3NoLW0pIj4KICAgIDxyZWN0IHg9IjI0NiIgeT0iMTE4IiB3aWR0aD0iMTQ0IiBoZWlnaHQ9IjU2IiByeD0iMTIiIGZpbGw9IiNmNTllMGIiIHN0cm9rZT0iI2Q5NzcwNiIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPC9nPgogIDx0ZXh0IHg9IjMxOCIgeT0iMTUzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCAtYXBwbGUtc3lzdGVtLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjIwIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjZmZmZmZmIj5Ja0JfbVJOQTwvdGV4dD4KCiAgPCEtLSBJa0JfbVJOQSBkZWdyYWRhdGlvbiAoZG93bndhcmQpIC0tPgogIDxsaW5lIHgxPSIzMTgiIHkxPSIxNzQiIHgyPSIzMTgiIHkyPSIyMTYiIHN0cm9rZT0iIzMzNDE1NSIgc3Ryb2tlLXdpZHRoPSIyLjIiIG1hcmtlci1lbmQ9InVybCgjYXJyLW0pIi8+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzE4LCAyMzYpIiBzdHJva2U9IiM2NDc0OGIiIHN0cm9rZS13aWR0aD0iMiIgZmlsbD0ibm9uZSI+CiAgICA8Y2lyY2xlIGN4PSIwIiBjeT0iMCIgcj0iMTEiLz4KICAgIDxsaW5lIHgxPSItOCIgeTE9IjgiIHgyPSI4IiB5Mj0iLTgiLz4KICA8L2c+CiAgPHRleHQgeD0iMzM2IiB5PSIyMDYiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIC1hcHBsZS1zeXN0ZW0sIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM2NDc0OGIiPm1STkEgZGVjYXk8L3RleHQ+CgogIDwhLS0gSWtCX21STkEgcHJvbW90ZXMgSWtCIHByb3RlaW4gdHJhbnNsYXRpb24gKHNpbmdsZSBjbGVhbiByaWdodC1hbmdsZWQgbGluZSkgLS0+CiAgPHBhdGggZD0iTSAzOTAgMTQ2IEwgNDg2IDE0NiBMIDQ4NiAxNzgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzE1ODAzZCIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSI0ODYiIGN5PSIxODQiIHI9IjYiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iIzE1ODAzZCIgc3Ryb2tlLXdpZHRoPSIyLjUiLz4KICA8dGV4dCB4PSI0OTgiIHk9IjE2MCIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgLWFwcGxlLXN5c3RlbSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMS41IiBmb250LXdlaWdodD0iNjAwIiBmaWxsPSIjMTU4MDNkIj5wcm9tb3RlcyB0cmFuc2xhdGlvbjwvdGV4dD4KCiAgPCEtLSBTb3VyY2UgLT4gSWtCIHByb3RlaW4gLS0+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDIyLCAxOTgpIiBzdHJva2U9IiM2NDc0OGIiIHN0cm9rZS13aWR0aD0iMiIgZmlsbD0ibm9uZSI+CiAgICA8Y2lyY2xlIGN4PSIwIiBjeT0iMCIgcj0iMTIiLz4KICAgIDxsaW5lIHgxPSItOSIgeTE9IjkiIHgyPSI5IiB5Mj0iLTkiLz4KICA8L2c+CiAgPGxpbmUgeDE9IjQ0MCIgeTE9IjE5OCIgeDI9IjU3NCIgeTI9IjE5OCIgc3Ryb2tlPSIjMzM0MTU1IiBzdHJva2Utd2lkdGg9IjIuNSIgbWFya2VyLWVuZD0idXJsKCNhcnItbSkiLz4KCiAgPCEtLSBJa0IgcHJvdGVpbiAtLT4KICA8ZyBmaWx0ZXI9InVybCgjc2gtbSkiPgogICAgPHJlY3QgeD0iNTg0IiB5PSIxNzAiIHdpZHRoPSIxMTIiIGhlaWdodD0iNTYiIHJ4PSIxMiIgZmlsbD0iIzhiNWNmNiIgc3Ryb2tlPSIjN2MzYWVkIiBzdHJva2Utd2lkdGg9IjIiLz4KICA8L2c+CiAgPHRleHQgeD0iNjQwIiB5PSIyMDUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIC1hcHBsZS1zeXN0ZW0sIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjIiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZmZmZmYiPklrQjwvdGV4dD4KCiAgPCEtLSBJa0IgZGVncmFkYXRpb24gLS0+CiAgPGxpbmUgeDE9IjY5NiIgeTE9IjE5OCIgeDI9Ijc1OCIgeTI9IjE5OCIgc3Ryb2tlPSIjMzM0MTU1IiBzdHJva2Utd2lkdGg9IjIuMiIgbWFya2VyLWVuZD0idXJsKCNhcnItbSkiLz4KICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg3NzgsIDE5OCkiIHN0cm9rZT0iIzY0NzQ4YiIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIj4KICAgIDxjaXJjbGUgY3g9IjAiIGN5PSIwIiByPSIxMSIvPgogICAgPGxpbmUgeDE9Ii04IiB5MT0iOCIgeDI9IjgiIHkyPSItOCIvPgogIDwvZz4KICA8dGV4dCB4PSI3MzgiIHk9IjE4NCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgLWFwcGxlLXN5c3RlbSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMC41IiBmaWxsPSIjNjQ3NDhiIj5kZWNheTwvdGV4dD4KPC9zdmc+Cg==\" alt=\"NFkB induces IkB_mRNA transcription, and IkB_mRNA promotes IkB protein translation, with degradation of both\" loading=\"lazy\"><figcaption>Two-step gene expression with modifiers: <code>NFkB</code> promotes <code>IkB_mRNA</code> transcription, and <code>IkB_mRNA</code> promotes <code>IkB</code> protein translation (without either modifier being consumed!).</figcaption></figure></p>\n<p><strong>Your task:</strong> Add <strong><code>IkB_mRNA</code></strong> to the model so that <code>NFkB</code> induces <code>IkB_mRNA</code>, and <code>IkB_mRNA</code> promotes <code>IkB</code> protein expression (with degradation of both mRNA and protein, and optional <code>NFkB</code>–<code>IkB</code> binding!).</p>\n<details class=\"drop hint\"><summary><span class=\"dot\"></span>Hint<svg class=\"chev\" width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" aria-hidden=\"true\"><path d=\"M4.5 2.5L8 6l-3.5 3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></summary><div class=\"drop-body\"><ul>\n<li>Have <strong><code>NFkB</code></strong> act as the modifier promoting <strong><code>IkB_mRNA</code></strong> synthesis (using <code>Induced Expression</code>), plus a basal expression and degradation row for <code>IkB_mRNA</code>.</li>\n<li>Add a simple <strong><code>Translation</code></strong> rate law (<code>[Mod1] * {k1}</code>) where <strong><code>IkB_mRNA</code></strong> acts as the <strong>modifier</strong> producing <strong><code>IkB</code></strong> protein (remember: mRNA is not consumed by translation!).</li>\n<li>Make sure <strong>both</strong> <code>IkB_mRNA</code> and <code>IkB</code> have degradation reactions, and check the printed <code>syms</code> order before setting <code>y0_c3</code>!</li>\n</ul>\n</div></details>\n\n\n\n\n\n<details class=\"drop solution\"><summary><span class=\"dot\"></span>Reveal solution<svg class=\"chev\" width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" aria-hidden=\"true\"><path d=\"M4.5 2.5L8 6l-3.5 3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></summary><div class=\"drop-body\"><ol>\n<li>Add <code>Translation,[Mod1] * {k1}</code> (and <code>Mass Action Binding,[S1] * [S2] * {kon}</code> if including NF-κB/IκB binding) to <code>ratelaws_t2c3.csv</code>.</li>\n<li>In <code>reactions_t2c3.csv</code>:<ul>\n<li><code>NFkB</code> induces <code>IkB_mRNA</code> (<code>Induced Expression</code>), plus basal synthesis and decay of <code>IkB_mRNA</code>.</li>\n<li><code>IkB_mRNA</code> promotes <code>IkB</code> protein synthesis (<code>Translation</code>), plus <code>IkB</code> decay.</li>\n<li><em>(Bonus)</em> <code>NFkB</code> + <code>IkB</code> reversible binding into <code>NFkB_IkB</code>!</li>\n</ul>\n</li>\n<li>Add parameters for transcription, mRNA decay, translation, protein decay, and binding/unbinding.</li>\n<li>Check <code>syms</code> (<code>[&quot;IkB_mRNA&quot;, &quot;NFkB&quot;, &quot;IkB&quot;, &quot;NFkB_IkB&quot;]</code>) and set <code>y0_c3 = [0.0, 10.0, 0.0, 0.0]</code> so we start with <code>10 nM</code> of <code>NFkB</code> and <code>0</code> of everything else.</li>\n</ol>\n<div class=\"apply-row\"><button class=\"apply-btn\" data-apply=\"0\"></button><span class=\"apply-note\">Typed into the highlighted cell. You can undo it.</span></div>\n</div></details>\n\n\n\n<p>Congratulations — you have just built the core <strong>NF-κB / IκB transcriptional negative feedback module</strong> in Julia!</p>\n<p>Next, learn how <strong><code>CSV2Julia</code></strong> works in detail, how to build <strong>time-dependent input curves</strong>, and how to run our <strong>published 101-species NF-κB model</strong> in <strong>Tutorial 3</strong> — on the original site, since this prototype only redesigns Tutorials 1 and 2.</p>\n",
+        "target": {
+          "cell": 3,
+          "whole": true
+        },
+        "comments": [
+          {
+            "at": "write(\"ratelaws_t2c3.csv\"",
+            "text": "add a Translation law (and Mass Action Binding for the bonus)"
+          },
+          {
+            "at": "write(\"reactions_t2c3.csv\"",
+            "text": "NFkB → IkB_mRNA, IkB_mRNA → IkB protein, and decay of both"
+          },
+          {
+            "at": "write(\"parameters_t2c3.csv\"",
+            "text": "transcription, decay, translation and binding numbers"
+          },
+          {
+            "at": "y0_c3 =",
+            "text": "check the printed syms order before setting this"
+          }
+        ],
+        "tokens": [],
+        "solutions": [
+          {
+            "label": "Put the solution in the notebook",
+            "solutionIndex": 2
+          }
+        ],
+        "run": true,
+        "needs": null
+      }
+    ]
+  }
+}

@@ -4,9 +4,12 @@ Welcome to the **Brighton and Sussex Medical School (BSMS) Student Selected Comp
 
 This interactive book combines our **in-class lecture slides** and **live Julia & Python computational simulations** in one place—no logins, software installation, or prior coding or mathematics background required.
 
-:::{tip} Two Ways to Use This Book
+:::{tip} Three Ways to Use This Book
 - **Reading Mode (default):** Scroll through the explanations, diagrams, equations, 3D protein viewers, and pre-computed plots at your own pace, and click **Activate Live Editable Cells** whenever you want to edit parameters and run live simulations in your browser.
 - **Present Slides:** Click **Present Slides** (top toolbar or top-right header) to step section-by-section in full-screen slide view—ideal for presenting in class while running live simulations right on the projector. Press `Esc` or click **Reading Mode** at any time to return.
+- **<a href="./studio/#/">Split-Screen Studio</a>:** View slides and results on the left side-by-side with the live Julia or Python notebook and file browser on the right, with synchronized code highlights (backed by our Mitchell Lab servers). Click **Split-Screen Studio** in any chapter bar to jump straight to that lesson.
+
+*Tutorial content by **Mitchell Lab** (Brighton and Sussex Medical School) · Split-screen tutorial design by **Ibrahim Amro**.*
 :::
 
 ---

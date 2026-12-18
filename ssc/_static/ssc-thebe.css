@@ -159,6 +159,18 @@ html.mitchell-show-secondary-mobile .mitchell-drawer-backdrop {
   transform: translateY(-1px);
 }
 
+.mitchell-btn-studio {
+  background: #d97706;
+  color: #ffffff !important;
+  box-shadow: 0 1px 3px rgba(217, 119, 6, 0.28);
+}
+
+.mitchell-btn-studio:hover {
+  background: #b45309;
+  color: #ffffff !important;
+  transform: translateY(-1px);
+}
+
 .mitchell-btn-secondary {
   background: #ffffff;
   color: #1e293b !important;
@@ -186,7 +198,8 @@ html.mitchell-show-secondary-mobile .mitchell-drawer-backdrop {
 }
 
 .mitchell-header-live-btn,
-.mitchell-header-present-btn {
+.mitchell-header-present-btn,
+.mitchell-header-studio-btn {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
@@ -198,6 +211,7 @@ html.mitchell-show-secondary-mobile .mitchell-drawer-backdrop {
   color: #ffffff !important;
   border: none !important;
   cursor: pointer;
+  text-decoration: none !important;
 }
 
 .mitchell-header-live-btn {
@@ -218,6 +232,14 @@ html.mitchell-show-secondary-mobile .mitchell-drawer-backdrop {
 
 .mitchell-header-present-btn:hover {
   background: #115e59 !important;
+}
+
+.mitchell-header-studio-btn {
+  background: #d97706 !important;
+}
+
+.mitchell-header-studio-btn:hover {
+  background: #b45309 !important;
 }
 
 .mitchell-cell-activate-pill {
