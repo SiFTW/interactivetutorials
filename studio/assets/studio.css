@@ -890,12 +890,12 @@ details.drop.solution > summary .dot, details.drop.answer > summary .dot { width
 .home-top { width: 100%; max-width: none; padding: 16px 24px; }
 .home-main { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 4px 24px 18px; text-align: center; }
 .home-intro h1 { font-family: var(--serif); font-weight: 700; font-size: clamp(30px, 3.6vw, 46px); line-height: 1.08; letter-spacing: -.022em; margin: 4px 0 12px; color: var(--ink); text-wrap: balance; }
-.home-intro .lede { font-family: var(--serif); font-size: 17.5px; line-height: 1.55; color: var(--ink-2); max-width: 40rem; margin: 0 auto 26px; text-wrap: pretty; }
-.home .demo { width: min(100%, 1080px, calc((100vh - 345px) * 1.62)); min-width: min(100%, 560px); aspect-ratio: 16 / 9.9; container-type: inline-size; text-align: left; position: relative; z-index: 2; }
+.home-intro .lede { font-family: var(--serif); font-size: 17.5px; line-height: 1.52; color: var(--ink-2); max-width: 40rem; margin: 0 auto 18px; text-wrap: pretty; }
+.home .demo { width: min(100%, 1080px, calc((100vh - 385px) * 1.62)); min-width: min(100%, 560px); aspect-ratio: 16 / 9.9; container-type: inline-size; text-align: left; position: relative; z-index: 2; }
 .home.leaving .home-intro, .home.leaving .start-row, .home.leaving .home-top, .home.leaving .home-credit { opacity: 0; transform: translateY(-6px); transition: opacity .3s ease, transform .3s ease; }
-.start-row { margin-top: 26px; }
+.start-row { margin-top: 18px; }
 .cta.big { padding: 15px 40px 15px 44px; font-size: 18px; border-radius: 12px; box-shadow: 0 10px 24px -10px rgba(23, 33, 58, .55); }
-.home-credit { text-align: center; font-size: 12.5px; color: var(--ink-3); padding: 6px 20px 18px; }
+.home-credit { margin: 10px auto 0; text-align: center; font-size: 13px; line-height: 1.45; color: var(--ink-2); padding: 2px 20px 6px; }
 
 .demo-slide { padding: 4cqw 3.4cqw 2cqw; position: relative; }
 .demo-slide .k { font-size: clamp(9px, 1.15cqw, 13px); margin-bottom: 1cqw; }

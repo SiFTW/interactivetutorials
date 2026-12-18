@@ -147,6 +147,7 @@ test("BSMS SSC Split-Screen Studio bundle is complete and selects Python/Julia k
 
 test("Credits to Mitchell Lab and Ibrahim Amro appear in Studio UI and Classic Book intros", () => {
   const appJs = fs.readFileSync(path.join(REPO_ROOT, "studio", "js", "studio-app.js"), "utf8");
+  assert.match(appJs, /home-credit/);
   assert.match(appJs, /Mitchell Lab/);
   assert.match(appJs, /Ibrahim Amro/);
 
