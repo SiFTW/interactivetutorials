@@ -14,6 +14,12 @@ Every tutorial page in this book contains real, editable Julia code cells backed
 3. Once connected, every code block turns into an **editable code editor** — click inside any cell to modify the code and press **Shift + Enter** (or click the **Run** button underneath the cell) to re-run the simulation and watch the plots update live.
 :::
 
+:::{tip} Try the New Split-Screen Studio
+Prefer reading lessons side-by-side with the live notebook? **<a href="./studio/#/">Open Split-Screen Studio</a>** puts slides and interactive plots on the left, live code cells and the workspace file browser on the right, and a golden spotlight that highlights the exact lines each step talks about — all running on the same Mitchell Lab compute pool (`JLP → Server 2 → Server 3`). You can also jump directly into any chapter from the **Split-Screen Studio** button in the top bar.
+
+*Tutorial content & biological models by **Mitchell Lab** (Brighton and Sussex Medical School) · Split-screen tutorial design by **Ibrahim Amro**.*
+:::
+
 Each reader gets a **fresh, isolated workspace** containing all the starter model files (`reactions.csv`, `parameters.csv`, `ratelaws.csv`, and `csv2model-multiscale.py`), so you can freely modify parameters, edit CSV definitions, and experiment without affecting anyone else. Sessions automatically reset after 20 minutes of inactivity.
 
 ## What you will learn in Tutorial 1

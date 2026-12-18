@@ -221,8 +221,19 @@ html[data-theme="dark"] .mitchell-btn-secondary {
   background-color: #115e59;
 }
 
+.mitchell-btn-studio {
+  background-color: #d97706;
+  color: #ffffff !important;
+}
+
+.mitchell-btn-studio:hover {
+  background-color: #b45309;
+  color: #ffffff !important;
+}
+
 .mitchell-header-live-btn,
-.mitchell-header-present-btn {
+.mitchell-header-present-btn,
+.mitchell-header-studio-btn {
   display: inline-flex !important;
   align-items: center;
   gap: 0.32rem;
@@ -232,6 +243,7 @@ html[data-theme="dark"] .mitchell-btn-secondary {
   margin-right: 0.35rem;
   border: none !important;
   cursor: pointer;
+  text-decoration: none !important;
 }
 
 .mitchell-header-live-btn {
@@ -252,6 +264,14 @@ html[data-theme="dark"] .mitchell-btn-secondary {
 
 .mitchell-header-present-btn:hover {
   background-color: #115e59 !important;
+}
+
+.mitchell-header-studio-btn {
+  background-color: #d97706 !important;
+}
+
+.mitchell-header-studio-btn:hover {
+  background-color: #b45309 !important;
 }
 
 /* Hide raw metadata target markers unless explicitly marked data-inline */

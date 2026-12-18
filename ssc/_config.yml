@@ -40,6 +40,7 @@ sphinx:
     html_static_path: ["_static"]
     html_js_files:
       - mitchell-failover.js
+      - studio-map.js
       - ssc-thebe.js
     html_css_files:
       - ssc-thebe.css

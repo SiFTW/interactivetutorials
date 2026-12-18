@@ -6,7 +6,7 @@
 # See netlify-integration/mitchell-lab-website-patch.md for the matching Netlify proxy rules.
 
 [build]
-  command = "pip install -r book/requirements.txt && jupyter-book build book/ && jupyter-book build ssc/ && rm -rf publish && mkdir -p publish/tutorials publish/ssc && cp -R book/_build/html/. publish/tutorials/ && cp -R ssc/_build/html/. publish/ssc/"
+  command = "pip install -r book/requirements.txt && jupyter-book build book/ && jupyter-book build ssc/ && rm -rf publish && mkdir -p publish/tutorials publish/ssc && cp -R book/_build/html/. publish/tutorials/ && cp -R ssc/_build/html/. publish/ssc/ && python3 scripts/build_studio.py"
   publish = "publish"
 
 [build.environment]
