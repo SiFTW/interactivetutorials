@@ -196,6 +196,8 @@
   let openTabs = [{ kind: "nb" }];
   let activeTabIdx = 0;
   let filePanels = {}; // path -> { panel, scrollEl, mode, cm, content, type }
+  let openingFiles = new Map(); // path -> in-flight open promise
+  let openPartGen = 0;
   let currentFileDir = "";
   let demoTimer = null;
 
@@ -539,6 +541,7 @@
     const res = await client.execute(cellObj.code, {
       kernelName: part.kernel || "julia",
       workdir: part.workdir || "",
+      chapterId: part.id,
       onOutputsChanged(liveOutputs, execCount) {
         if (!cur || !cur.cells[idx]) return;
         const enriched = liveOutputs.map((o) =>
@@ -697,7 +700,7 @@
     if (resultsDock) resultsDock.clear();
     if (client.getState().status === "ready") {
       const part = DATA.parts[cur.id];
-      client.restart({ kernelName: part.kernel || "julia", workdir: part.workdir || "" });
+      client.restart({ kernelName: part.kernel || "julia", workdir: part.workdir || "", chapterId: part.id });
     }
     highlighter.refresh(true);
     toast("Reset all cells in this chapter to starter code.");
@@ -767,6 +770,7 @@
 
     const st = client.getState();
     const part = DATA.parts[cur.id];
+    const myPartGen = openPartGen;
 
     if (st.status !== "ready") {
       // Offline / not yet connected preview from known workspace starters
@@ -781,7 +785,15 @@
         );
         row.addEventListener("dblclick", () => {
           if (idx === 0) activateTab(0);
-          else client.ensureContext({ kernelName: part.kernel, workdir: part.workdir }).then(() => openServerFile(targetDir ? `${targetDir}/${nm}` : nm));
+          else {
+            client
+              .ensureContext({ kernelName: part.kernel, workdir: part.workdir, chapterId: part.id })
+              .then(() => {
+                if (myPartGen === openPartGen && cur && cur.id === part.id) {
+                  openServerFile(targetDir ? `${targetDir}/${nm}` : nm);
+                }
+              });
+          }
         });
         listEl.insertBefore(row, hlLayer);
       });
@@ -790,7 +802,7 @@
 
     listEl.dataset.loaded = "1";
     const items = await client.listDir(targetDir);
-    if (!items) return;
+    if (!items || myPartGen !== openPartGen || !cur || targetDir !== currentFileDir) return;
 
     if (targetDir) {
       const parentDir = targetDir.split("/").slice(0, -1).join("/");
@@ -852,12 +864,14 @@
     activeTabIdx = Math.max(0, Math.min(idx, openTabs.length - 1));
     renderTabs();
     const active = openTabs[activeTabIdx];
-    if (dom && dom.nbPanel) {
-      dom.nbPanel.classList.toggle("active", active.kind === "nb");
+    if (dom && dom.panels) {
+      $$(".panel", dom.panels).forEach((p) => p.classList.remove("active"));
     }
-    Object.entries(filePanels).forEach(([p, info]) => {
-      info.panel.classList.toggle("active", active.kind === "file" && active.path === p);
-    });
+    if (dom && dom.nbPanel && active.kind === "nb") {
+      dom.nbPanel.classList.add("active");
+    } else if (active.kind === "file" && filePanels[active.path] && filePanels[active.path].panel) {
+      filePanels[active.path].panel.classList.add("active");
+    }
     if (dom && dom.stFile && cur) {
       const part = DATA.parts[cur.id];
       dom.stFile.textContent =
@@ -891,109 +905,138 @@
       .map((line) => line.split(","));
   }
 
-  async function openServerFile(path) {
-    let idx = openTabs.findIndex((t) => t.kind === "file" && t.path === path);
-    if (idx >= 0) {
-      activateTab(idx);
+  async function openServerFile(rawPath) {
+    const path = String(rawPath || "").replace(/^\/+|\/+$/g, "");
+    if (!path) return null;
+    const existingIdx = openTabs.findIndex((t) => t.kind === "file" && t.path === path);
+    if (existingIdx >= 0 && filePanels[path]) {
+      activateTab(existingIdx);
       return filePanels[path];
     }
-    try {
-      const fileData = await client.readFile(path);
-      const ext = path.split(".").pop().toLowerCase();
-      const mode = ext === "csv" ? "table" : ext === "png" || ext === "svg" ? "image" : "text";
-      const panel = elFromHtml(
-        `<div class="panel file-panel" data-panel="${escHtml(path)}">` +
-          `<div class="file-bar">${fileIcon(path, "file")}<span>${escHtml(path)}</span>` +
-          `${mode === "image" ? "" : `<button type="button" class="file-save-btn">Save to server</button>`}` +
-          `${
-            ext === "csv"
-              ? `<div class="seg" role="group"><button data-m="table" aria-pressed="true">Table</button><button data-m="text" aria-pressed="false">Text</button></div>`
-              : ""
-          }</div>` +
-          `<div class="file-scroll"><div class="file-pad"></div><div class="hl-layer"></div></div>` +
-          `</div>`
-      );
-      dom.panels.insertBefore(panel, dom.panels.querySelector(".offscreen-pill"));
-      const info = {
-        panel,
-        scrollEl: $(".file-scroll", panel),
-        padEl: $(".file-pad", panel),
-        mode,
-        cm: null,
-        content: fileData.content || "",
-        format: fileData.format || "text",
-      };
-      filePanels[path] = info;
-      openTabs.push({ kind: "file", path });
-      idx = openTabs.length - 1;
+    if (openingFiles.has(path)) {
+      return openingFiles.get(path);
+    }
 
-      const renderFileBody = () => {
-        if (info.mode === "table") {
-          info.cm = null;
-          const rows = parseCsv(info.content);
-          const cols = Math.max(1, ...rows.map((r) => r.length));
-          let html = '<table class="csv-grid"><thead><tr><th class="rn"></th>';
-          for (let c = 0; c < cols; c++) html += `<th>${escHtml((rows[0] && rows[0][c]) || "")}</th>`;
-          html += "</tr></thead><tbody>";
-          rows.slice(1).forEach((row, ri) => {
-            html += `<tr><td class="rn">${ri + 1}</td>`;
-            for (let c = 0; c < cols; c++) html += `<td>${escHtml(row[c] || "")}</td>`;
-            html += "</tr>";
-          });
-          info.padEl.innerHTML = html + "</tbody></table>";
-        } else if (info.mode === "image") {
-          if (ext === "svg" && info.format === "text") {
-            info.padEl.innerHTML = `<div class="img-view">${info.content}</div>`;
+    const myPartGen = openPartGen;
+    const runner = (async () => {
+      try {
+        const fileData = await client.readFile(path);
+        if (myPartGen !== openPartGen || !dom || !dom.panels) return null;
+
+        const dupeIdx = openTabs.findIndex((t) => t.kind === "file" && t.path === path);
+        if (dupeIdx >= 0 && filePanels[path]) {
+          activateTab(dupeIdx);
+          return filePanels[path];
+        }
+
+        const ext = path.split(".").pop().toLowerCase();
+        const mode = ext === "csv" ? "table" : ext === "png" || ext === "svg" ? "image" : "text";
+        const panel = elFromHtml(
+          `<div class="panel file-panel" data-panel="${escHtml(path)}">` +
+            `<div class="file-bar">${fileIcon(path, "file")}<span>${escHtml(path)}</span>` +
+            `${mode === "image" ? "" : `<button type="button" class="file-save-btn">Save to server</button>`}` +
+            `${
+              ext === "csv"
+                ? `<div class="seg" role="group"><button data-m="table" aria-pressed="true">Table</button><button data-m="text" aria-pressed="false">Text</button></div>`
+                : ""
+            }</div>` +
+            `<div class="file-scroll"><div class="file-pad"></div><div class="hl-layer"></div></div>` +
+            `</div>`
+        );
+        dom.panels.insertBefore(panel, dom.panels.querySelector(".offscreen-pill"));
+        const info = {
+          panel,
+          scrollEl: $(".file-scroll", panel),
+          padEl: $(".file-pad", panel),
+          mode,
+          cm: null,
+          content: fileData.content || "",
+          format: fileData.format || "text",
+        };
+        filePanels[path] = info;
+        openTabs.push({ kind: "file", path });
+        const idx = openTabs.length - 1;
+
+        const renderFileBody = () => {
+          if (info.mode === "table") {
+            info.cm = null;
+            const rows = parseCsv(info.content);
+            const cols = Math.max(1, ...rows.map((r) => r.length));
+            let html = '<table class="csv-grid"><thead><tr><th class="rn"></th>';
+            for (let c = 0; c < cols; c++) html += `<th>${escHtml((rows[0] && rows[0][c]) || "")}</th>`;
+            html += "</tr></thead><tbody>";
+            rows.slice(1).forEach((row, ri) => {
+              html += `<tr><td class="rn">${ri + 1}</td>`;
+              for (let c = 0; c < cols; c++) html += `<td>${escHtml(row[c] || "")}</td>`;
+              html += "</tr>";
+            });
+            info.padEl.innerHTML = html + "</tbody></table>";
+          } else if (info.mode === "image") {
+            if (ext === "svg" && info.format === "text") {
+              info.padEl.innerHTML = `<div class="img-view">${info.content}</div>`;
+            } else {
+              const mime = ext === "svg" ? "image/svg+xml" : "image/png";
+              info.padEl.innerHTML = `<div class="img-view"><img style="max-width:100%;height:auto" src="data:${mime};base64,${info.content}" alt="${escHtml(path)}" /></div>`;
+            }
           } else {
-            const mime = ext === "svg" ? "image/svg+xml" : "image/png";
-            info.padEl.innerHTML = `<div class="img-view"><img style="max-width:100%;height:auto" src="data:${mime};base64,${info.content}" alt="${escHtml(path)}" /></div>`;
+            info.padEl.innerHTML = "";
+            const cmMode = ext === "jl" ? "julia" : ext === "py" ? "python" : null;
+            info.cm = window.CodeMirror(info.padEl, {
+              value: String(info.content || ""),
+              mode: cmMode,
+              viewportMargin: Infinity,
+              lineNumbers: true,
+            });
+            info.cm.on("change", () => {
+              info.content = info.cm.getValue();
+            });
           }
-        } else {
-          info.padEl.innerHTML = "";
-          const cmMode = ext === "jl" ? "julia" : ext === "py" ? "python" : null;
-          info.cm = window.CodeMirror(info.padEl, {
-            value: String(info.content || ""),
-            mode: cmMode,
-            viewportMargin: Infinity,
-            lineNumbers: true,
-          });
-          info.cm.on("change", () => {
-            info.content = info.cm.getValue();
+        };
+
+        renderFileBody();
+        $$(".seg button", panel).forEach((b) =>
+          b.addEventListener("click", () => {
+            info.mode = b.dataset.m;
+            $$(".seg button", panel).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+            renderFileBody();
+          })
+        );
+
+        const saveBtn = $(".file-save-btn", panel);
+        if (saveBtn) {
+          saveBtn.addEventListener("click", async () => {
+            try {
+              saveBtn.disabled = true;
+              await client.writeFile(path, info.content, "file", "text");
+              toast(`Saved ${path} to server.`);
+            } catch (err) {
+              toast(`Save failed: ${err.message}`);
+            } finally {
+              saveBtn.disabled = false;
+            }
           });
         }
-      };
 
-      renderFileBody();
-      $$(".seg button", panel).forEach((b) =>
-        b.addEventListener("click", () => {
-          info.mode = b.dataset.m;
-          $$(".seg button", panel).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-          renderFileBody();
-        })
-      );
-
-      const saveBtn = $(".file-save-btn", panel);
-      if (saveBtn) {
-        saveBtn.addEventListener("click", async () => {
-          try {
-            saveBtn.disabled = true;
-            await client.writeFile(path, info.content, "file", "text");
-            toast(`Saved ${path} to server.`);
-          } catch (err) {
-            toast(`Save failed: ${err.message}`);
-          } finally {
-            saveBtn.disabled = false;
-          }
-        });
+        info.scrollEl.addEventListener("scroll", () => highlighter.checkOffscreen(), { passive: true });
+        activateTab(idx);
+        return info;
+      } catch (err) {
+        const msg = String((err && err.message) || err || "");
+        if (msg.includes("404")) {
+          toast(`${path.split("/").pop()} is not on the server yet — run the earlier code cells first to generate it.`);
+        } else {
+          toast(`Could not open ${path}: ${msg}`);
+        }
+        return null;
+      } finally {
+        if (openingFiles.get(path) === runner) {
+          openingFiles.delete(path);
+        }
       }
+    })();
 
-      info.scrollEl.addEventListener("scroll", () => highlighter.checkOffscreen(), { passive: true });
-      activateTab(idx);
-      return info;
-    } catch (err) {
-      toast(`Could not open ${path}: ${err.message}`);
-      return null;
-    }
+    openingFiles.set(path, runner);
+    return runner;
   }
 
   function createNewFileDialog() {
@@ -1017,6 +1060,7 @@
         await client.ensureContext({
           kernelName: DATA.parts[cur.id].kernel,
           workdir: DATA.parts[cur.id].workdir,
+          chapterId: DATA.parts[cur.id].id,
         });
         await client.writeFile(targetPath, "", "file", "text");
         m.close();
@@ -1102,7 +1146,18 @@
 
     // Bind interactive slide actions
     const locBtn = $("[data-locate]", dom.slide);
-    if (locBtn) locBtn.addEventListener("click", () => highlighter.scrollIntoView());
+    if (locBtn) {
+      locBtn.addEventListener("click", async () => {
+        if (t && t.file && !getFilePanelForTarget(part, t.file)) {
+          if (client.getState().status !== "ready") {
+            toast(`Connect to the server or run the earlier code cells first to open ${t.file}.`);
+            return;
+          }
+          await highlighter.show(st, buildHighlightCtx(part, t, clamped));
+        }
+        highlighter.scrollIntoView();
+      });
+    }
 
     $$("[data-sol]", dom.slide).forEach((btn) => {
       const sIdx = Number(btn.dataset.sol);
@@ -1120,6 +1175,12 @@
           );
         }
         runCell(cIdx, { advance: false });
+      });
+    });
+
+    $$("[data-open-lab-inline]", dom.slide).forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (dom && dom.openLabBtn) dom.openLabBtn.click();
       });
     });
 
@@ -1167,32 +1228,39 @@
     }
 
     nextFrame().then(() => {
-      if (!cur) return;
-      highlighter.show(st, {
-        stepIdx: clamped,
-        commentPrefix: "#",
-        cells: cur.cells,
-        nbScrollEl: dom.nbScroll,
-        fileListEl: dom.fileList,
-        offscreenPills: { top: dom.offTop, bottom: dom.offBot },
-        openFilesSidebar: () => {
-          dom.labFiles.classList.remove("hidden");
-          store.labFiles = true;
-          saveStore();
-        },
-        activateNotebookTab: () => activateTab(0),
-        openFileTab: (fname) => {
-          if (t && t.file && client.getState().status === "ready") {
-            openServerFile(part.workdir ? `${part.workdir}/${fname}` : fname);
-          }
-        },
-        getFilePanel: (fname) => {
-          const full = part.workdir ? `${part.workdir}/${fname}` : fname;
-          return filePanels[full] || filePanels[fname] || null;
-        },
-        setActiveCell: (idxCell) => setActiveCell(idxCell, false),
-      });
+      if (!cur || cur.id !== part.id) return;
+      highlighter.show(st, buildHighlightCtx(part, t, clamped));
     });
+  }
+
+  function getFilePanelForTarget(part, fname) {
+    const full = part.workdir ? `${part.workdir}/${fname}` : fname;
+    return filePanels[full] || filePanels[fname] || null;
+  }
+
+  function buildHighlightCtx(part, t, clamped) {
+    return {
+      stepIdx: clamped,
+      commentPrefix: "#",
+      cells: cur.cells,
+      nbScrollEl: dom.nbScroll,
+      fileListEl: dom.fileList,
+      offscreenPills: { top: dom.offTop, bottom: dom.offBot },
+      openFilesSidebar: () => {
+        dom.labFiles.classList.remove("hidden");
+        store.labFiles = true;
+        saveStore();
+      },
+      activateNotebookTab: () => activateTab(0),
+      openFileTab: async (fname) => {
+        if (t && t.file && client.getState().status === "ready") {
+          return await openServerFile(part.workdir ? `${part.workdir}/${fname}` : fname);
+        }
+        return null;
+      },
+      getFilePanel: (fname) => getFilePanelForTarget(part, fname),
+      setActiveCell: (idxCell) => setActiveCell(idxCell, false),
+    };
   }
 
   function fitTopbar() {
@@ -1224,6 +1292,8 @@
     const tut = DATA.tutorials.find((t) => t.id === part.tutorial);
     document.title = `${part.tutorial}.${part.part} ${part.title} — ${DATA.courseTitle}`;
 
+    openPartGen += 1;
+    openingFiles = new Map();
     openTabs = [{ kind: "nb" }];
     activeTabIdx = 0;
     filePanels = {};
@@ -1513,7 +1583,7 @@
       toast("Interrupt signal sent to kernel.");
     });
     $("#tb-restart").addEventListener("click", () =>
-      client.restart({ kernelName: part.kernel || "julia", workdir: part.workdir || "" })
+      client.restart({ kernelName: part.kernel || "julia", workdir: part.workdir || "", chapterId: part.id })
     );
     $("#tb-reset-cell").addEventListener("click", () => resetCell(cur.activeCell));
     dom.openLabBtn.addEventListener("click", async () => {
@@ -1532,7 +1602,8 @@
           part.notebook,
           cur.cells,
           part.kernel || "julia",
-          part.workdir || ""
+          part.workdir || "",
+          part.id
         );
         if (labWin) {
           labWin.opener = null;
@@ -1547,7 +1618,7 @@
     });
 
     dom.connectBtn.addEventListener("click", () =>
-      client.connect({ kernelName: part.kernel || "julia", workdir: part.workdir || "" })
+      client.connect({ kernelName: part.kernel || "julia", workdir: part.workdir || "", chapterId: part.id })
     );
     dom.switchServerBtn.addEventListener("click", () => client.switchToFallback());
 
@@ -1635,7 +1706,7 @@
         $$(".menu-pop").forEach((m) => m.remove());
         const map = {
           File: [
-            ["Connect / Reconnect Server", () => client.connect({ kernelName: part.kernel || "julia", workdir: part.workdir || "" })],
+            ["Connect / Reconnect Server", () => client.connect({ kernelName: part.kernel || "julia", workdir: part.workdir || "", chapterId: part.id })],
             ["Open full JupyterLab ↗", () => dom.openLabBtn.click()],
             null,
             ["Download .ipynb", downloadIpynb],
@@ -1656,7 +1727,7 @@
             ["Interrupt kernel", () => client.interrupt()],
             ["Restart kernel", () => $("#tb-restart").click()],
             ["Restart & run all", async () => {
-              await client.restart({ kernelName: part.kernel || "julia", workdir: part.workdir || "" });
+              await client.restart({ kernelName: part.kernel || "julia", workdir: part.workdir || "", chapterId: part.id });
               await runAllCells();
             }],
           ],
@@ -1696,7 +1767,7 @@
     // Ensure kernel switches cleanly if already connected or silently probe existing session
     const st = client.getState();
     if (st.status === "ready") {
-      client.ensureContext({ kernelName: part.kernel || "julia", workdir: part.workdir || "" });
+      client.ensureContext({ kernelName: part.kernel || "julia", workdir: part.workdir || "", chapterId: part.id });
     }
   }
 

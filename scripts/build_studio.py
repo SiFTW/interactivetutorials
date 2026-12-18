@@ -66,8 +66,8 @@ BOOK_FILE_CONFIG: dict[str, tuple[str, str, list[str]]] = {
     "tutorial-3/03": ("", "NFkB", ["defineInputs.jl", "generateModel.jl", "runSimulation.jl", "plotAllSpecies.jl"]),
     "tutorial-4/01": ("", "NFkB", ["combineModels.jl", "defineInputs.jl", "generateModel.jl", "runSimulation.jl"]),
     "tutorial-4/02": ("", "NFkB_Figure5", ["combineModels.jl"]),
-    "tutorial-4/03": ("", "vareli_microenvironment", ["combineModels.jl"]),
-    "tutorial-4/04": ("", "vareli_microenvironment", ["combineModels.jl"]),
+    "tutorial-4/03": ("", "vareli_microenvironment", ["moduleDefinitionFiles/NFkB/reactions.csv", "moduleDefinitionFiles/BCR/reactions.csv", "moduleDefinitionFiles/TLR/reactions.csv", "moduleDefinitionFiles/BCL2/reactions.csv", "moduleDefinitionFiles/linking/reactions.csv"]),
+    "tutorial-4/04": ("", "vareli_microenvironment", ["moduleDefinitionFiles/NFkB/reactions.csv", "moduleDefinitionFiles/BCR/reactions.csv", "moduleDefinitionFiles/TLR/reactions.csv", "moduleDefinitionFiles/BCL2/reactions.csv", "moduleDefinitionFiles/linking/reactions.csv"]),
     "tutorial-5/01": ("", "apoptosis", ["reactions_apoptosis.csv", "parameters_apoptosis.csv", "rateLaws_apoptosis.csv", "fixSpecies.jl"]),
     "tutorial-5/02": ("", "cellCycle", ["reactions_cellCycle.csv", "parameters_cellCycle.csv", "rateLaws_cellCycle.csv"]),
     "tutorial-6/01": ("", "multiscale", ["muts2ParamsNEW.csv", "fixSpecies.jl", "csv2model-multiscale.py"]),
@@ -157,7 +157,7 @@ def transform_fragment(
     for node in nodes:
         wrapper.append(copy.copy(node))
 
-    # Strip unwanted chrome / injected Sphinx controls / embedded cells
+    # Strip unwanted chrome / injected Sphinx controls / embedded cells / horizontal rules
     for sel in (
         "a.headerlink",
         "script",
@@ -166,11 +166,26 @@ def transform_fragment(
         ".mitchell-live-toolbar",
         ".mitchell-cell-activate-pill",
         ".mitchell-inline-lab-launch",
+        ".mitchell-lab-target",
         "button.copybtn",
         "div.cell",
+        "hr",
     ):
         for el in wrapper.select(sel):
             el.decompose()
+
+    # Convert inline classic-book JupyterLab launcher buttons into working Studio buttons
+    for btn in wrapper.select(".mitchell-open-lab-inline"):
+        new_btn = BeautifulSoup(
+            '<button type="button" class="open-lab-inline-btn" data-open-lab-inline="">Open runMM_tutorial.ipynb in Full JupyterLab ↗</button>',
+            "html.parser",
+        ).find("button")
+        if new_btn:
+            btn.replace_with(new_btn)
+
+    # Unwrap Sphinx figure image anchor links so clicking a diagram does not navigate away
+    for a in wrapper.select("a.image-reference"):
+        a.unwrap()
 
     extracted_solution_codes: list[str] = []
 
@@ -186,7 +201,7 @@ def transform_fragment(
 
         if is_sol:
             for pre in dd.select("pre"):
-                code_txt = pre.get_text("\n", strip=False).strip("\n")
+                code_txt = pre.get_text("", strip=False).strip("\n")
                 if code_txt and len(code_txt.splitlines()) >= 1:
                     extracted_solution_codes.append(code_txt)
 
@@ -250,7 +265,63 @@ def transform_fragment(
             tbl.replace_with(wrap_div)
             wrap_div.append(tbl)
 
-    return "".join(str(c) for c in wrapper.children).strip(), extracted_solution_codes
+    html_str = "".join(str(c) for c in wrapper.children).strip()
+    if html_str:
+        html_str = clean_classic_ui_phrases(html_str)
+    return html_str, extracted_solution_codes
+
+
+def clean_classic_ui_phrases(html_str: str) -> str:
+    """Adapt classic Jupyter Book toolbar phrasing to match Split-Screen Studio."""
+    replacements = (
+        (
+            "Click <strong>Activate Live Editable Julia Cells</strong> near the top of the page",
+            "Click <strong>Connect</strong> in the notebook toolbar (or click any <strong>Run</strong> button)",
+        ),
+        (
+            "Click <strong>Activate Live Editable Python Cells</strong> near the top of the page",
+            "Click <strong>Connect</strong> in the notebook toolbar (or click any <strong>Run</strong> button)",
+        ),
+        (
+            "<strong>Activate Live Editable Julia Cells</strong>",
+            "<strong>Connect</strong> in the notebook toolbar",
+        ),
+        (
+            "<strong>Activate Live Editable Python Cells</strong>",
+            "<strong>Connect</strong> in the notebook toolbar",
+        ),
+        ("Activate Live Editable Julia Cells", "Connect in the notebook toolbar"),
+        ("Activate Live Editable Python Cells", "Connect in the notebook toolbar"),
+        (
+            "Use the <strong>Present Slides</strong> button above to step through",
+            "Use the navigation controls below to step through",
+        ),
+        (
+            "Click <strong>Present Slides</strong> above to step through",
+            "Use the navigation controls below to step through",
+        ),
+        (
+            "Click <strong>Present Slides</strong> above to walk through",
+            "Use the navigation controls below to walk through",
+        ),
+        (
+            "Switch into <strong>Present Slides</strong> mode while",
+            "Use these split-screen slides on the left while",
+        ),
+        (
+            "Switch to <strong>Present Slides</strong> in the toolbar to step through",
+            "Use these split-screen slides to step through",
+        ),
+        (
+            "Continue stepping through <strong>Present Slides</strong> (or scroll in <strong>Reading Mode</strong>)",
+            "Step through these slides on the left",
+        ),
+        ("<strong>Present Slides</strong>", "<strong>split-screen slides</strong>"),
+        ("Present Slides", "split-screen slides"),
+    )
+    for old, new in replacements:
+        html_str = html_str.replace(old, new)
+    return html_str
 
 
 def make_code_annotations(code: str, kernel: str, cell_idx: int) -> tuple[dict[str, Any], list[dict[str, str]]]:
@@ -262,8 +333,7 @@ def make_code_annotations(code: str, kernel: str, cell_idx: int) -> tuple[dict[s
         target: dict[str, Any] = {"cell": cell_idx, "whole": True}
     else:
         first_ln = next((ln.strip() for ln in non_empty[:2] if len(ln.strip()) >= 3), lines[0].strip())
-        last_idx = min(len(lines) - 1, 9)
-        last_ln = lines[last_idx].strip() or first_ln
+        last_ln = next((ln.strip() for ln in reversed(lines[:10]) if ln.strip()), first_ln)
         # Cut first/last anchors to <= 38 chars of substring
         target = {
             "cell": cell_idx,
@@ -322,22 +392,42 @@ def extract_solutions_for_cell(
         if not snip_lines:
             continue
 
-        # Try 1-line or multi-line variable assignment patch against existing cell code
+        # Full worked-solution blocks (>= 4 lines) or explicit replace mode: replace cell cleanly
+        if allow_replace or len(snip_lines) >= 4:
+            if allow_replace or ("=" in snip or "using " in snip or "for " in snip or "write(" in snip):
+                sols.append({"label": f"Put solution in Cell {cell_idx + 1}", "replaceCode": snip})
+            continue
+
+        # Short snippets (1-3 statements): patch matching single-line top-level assignments safely
         patches = []
         cell_lines = cell_code.splitlines()
-        for sl in snip_lines:
-            m = re.match(r"^([A-Za-z_][A-Za-z0-9_\[\]\.\"]*)\s*=\s*.+$", sl)
-            if m:
-                lhs = m.group(1)
-                for orig_ln in cell_lines:
-                    om = re.match(r"^\s*" + re.escape(lhs) + r"\s*=\s*.+$", orig_ln)
-                    if om and orig_ln.strip() != sl:
+        for raw_ln in snip.splitlines():
+            if not raw_ln.strip() or raw_ln.lstrip().startswith("#") or raw_ln[:1].isspace():
+                continue
+            sl = raw_ln.strip()
+            m = re.match(r"^([A-Za-z_][A-Za-z0-9_\[\]\.\"]*)\s*=\s*(.+)$", sl)
+            if not m:
+                continue
+            lhs, rhs = m.group(1), m.group(2).strip()
+            if rhs.endswith(("(", "[", "{", ",")):
+                continue
+            if sum(rhs.count(c) for c in "([{") != sum(rhs.count(c) for c in ")]}"):
+                continue
+            for orig_ln in cell_lines:
+                if orig_ln[:1].isspace():
+                    continue
+                om = re.match(r"^" + re.escape(lhs) + r"\s*=\s*(.+)$", orig_ln)
+                if om:
+                    orig_rhs = om.group(1).strip()
+                    if orig_rhs.endswith(("(", "[", "{", ",")):
+                        continue
+                    if sum(orig_rhs.count(c) for c in "([{") != sum(orig_rhs.count(c) for c in ")]}"):
+                        continue
+                    if orig_ln != sl:
                         patches.append({"find": orig_ln, "replace": sl})
-                        break
+                    break
         if patches:
             sols.append({"label": f"Put solution in Cell {cell_idx + 1}", "patch": patches})
-        elif allow_replace or (len(snip.splitlines()) >= 4 and ("=" in snip or "using " in snip or "for " in snip)):
-            sols.append({"label": f"Put solution in Cell {cell_idx + 1}", "replaceCode": snip})
     return sols
 
 
@@ -538,38 +628,58 @@ def build_btncad_chapter(
 
     steps: list[dict[str, Any]] = []
 
-    def detect_btncad_cell(title: str, plain_text: str) -> tuple[dict[str, Any] | None, bool]:
-        if "workspace" in title.lower() or "inside the multiscale_btncad" in title.lower():
+    def detect_btncad_cell(title: str, is_intro: bool = False) -> tuple[dict[str, Any] | None, bool]:
+        low = title.lower()
+        if is_intro:
+            return None, False
+        if "workspace" in low or "inside the multiscale_btncad" in low:
             return {"files": True}, False
+        non_cell_keywords = (
+            "checkpoint",
+            "overview",
+            "summary",
+            "transition",
+            "next steps",
+            "parameter reference",
+            "running rapid",
+            "biological interpretation",
+            "mechanistic target matching",
+            "translating muts2params",
+            "extension",
+            "scaling up",
+            "checklist",
+        )
+        if any(k in low for k in non_cell_keywords):
+            return None, False
         m = re.search(r"\bCells?\s+(\d+)(?:\s*[–-]\s*(\d+))?", title)
-        if not m:
-            m = re.search(r"\bCell\s+(\d+)\b", plain_text)
         if m:
             c1 = int(m.group(1)) - 1
             if 0 <= c1 < len(run_mm_cells):
                 return {"cell": c1, "whole": True}, True
-        if tut_num == 11 and ("assignment" in title.lower() or "cell 30" in title.lower()):
+        if tut_num == 11 and any(k in low for k in ("assignment", "worked solution", "cell 30")):
             return {"cell": len(run_mm_cells) - 1, "whole": True}, True
         return None, False
 
-    def push_slide(title: str, nodes: list[Any]):
+    def push_slide(title: str, nodes: list[Any], is_intro: bool = False):
         html_out, sol_codes = transform_fragment(nodes, current_dir, slug_to_part)
         if not html_out:
             return
-        plain = BeautifulSoup(html_out, "html.parser").get_text(" ", strip=True)
-        target, run_flag = detect_btncad_cell(title, plain)
+        target, run_flag = detect_btncad_cell(title, is_intro=is_intro)
         comments: list[dict[str, str]] = []
         solutions: list[dict[str, Any]] = []
         if target and target.get("cell") is not None:
             cidx = target["cell"]
             target, comments = make_code_annotations(run_mm_cells[cidx], "julia", cidx)
-            # In Tutorial 11 Cell 30 worked-solution slides, allow replacing Cell 30 cleanly
-            is_worked = any(k in title.lower() for k in ("worked solution", "assignment", "extension", "execution"))
-            # Also look for direct highlight-julia blocks right inside worked solution slides if not in a dropdown
-            if not sol_codes and is_worked:
+            # Only Tutorial 11 Cell 30 Assignment / Worked Solution slides apply code into Cell 30
+            is_worked = (tut_num == 11) and any(
+                k in title.lower() for k in ("worked solution", "assignment", "extension")
+            )
+            if not is_worked:
+                sol_codes = []
+            elif not sol_codes:
                 hl_soup = BeautifulSoup(html_out, "html.parser")
                 for pre in hl_soup.select("div.highlight-julia pre"):
-                    txt = pre.get_text("\n", strip=False).strip("\n")
+                    txt = pre.get_text("", strip=False).strip("\n")
                     if txt and len(txt.splitlines()) >= 3:
                         sol_codes.append(txt)
             solutions = extract_solutions_for_cell(sol_codes, run_mm_cells[cidx], cidx, allow_replace=is_worked)
@@ -593,7 +703,7 @@ def build_btncad_chapter(
                 continue
             else:
                 intro_nodes.append(ch)
-        push_slide(display_title, intro_nodes)
+        push_slide(display_title, intro_nodes, is_intro=True)
 
         def walk(sec: Tag):
             h = sec.find(["h2", "h3", "h4"], recursive=False)
@@ -691,17 +801,34 @@ def build_course(
                 raise FileNotFoundError(f"Missing built chapter HTML: {html_path}")
             soup_html = html_path.read_text(encoding="utf-8")
 
-            # Use curated annotations for T1-T2 in ODE Tutorials
             if course_id == "ode" and pid in curated_t1_t2:
                 cur = copy.deepcopy(curated_t1_t2[pid])
                 ipynb_path = source_dir / f"{cfile}.ipynb"
                 cells, kernel = load_ipynb_code_cells(ipynb_path)
+                cur_soup = BeautifulSoup(soup_html, "html.parser")
+                book_sol_pres: list[str] = []
+                for dd in cur_soup.select("div.dropdown.admonition"):
+                    t_el = dd.select_one(":scope > .admonition-title")
+                    if t_el and "solution" in t_el.get_text(" ", strip=True).lower():
+                        for pre in dd.select("pre"):
+                            txt = pre.get_text("", strip=False).strip("\n")
+                            if txt:
+                                book_sol_pres.append(txt)
                 for st in cur.get("steps", []):
                     st["html"] = strip_apply_rows_from_html(st.get("html", ""))
                     st.setdefault("comments", [])
                     st.setdefault("tokens", [])
                     st.setdefault("solutions", [])
                     st.setdefault("run", False)
+                    for sol in st["solutions"]:
+                        if "solutionIndex" in sol:
+                            sidx = int(sol["solutionIndex"])
+                            if not (0 <= sidx < len(book_sol_pres)):
+                                raise ValueError(
+                                    f"{pid}: solutionIndex {sidx} out of range (found {len(book_sol_pres)} solution dropdown pres)"
+                                )
+                            sol["replaceCode"] = book_sol_pres[sidx]
+                            del sol["solutionIndex"]
                 first_txt = BeautifulSoup(cur["steps"][0]["html"], "html.parser").get_text(" ", strip=True)
                 summary = re.split(r"(?<=[.!?])\s+", first_txt)[0]
                 if len(summary) > 135:
