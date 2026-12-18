@@ -56,7 +56,42 @@ function validateCourseBundle(courseLabel, pubDir, expectedTutorials, expectedPa
     for (let si = 0; si < part.steps.length; si++) {
       const st = part.steps[si];
       assert.ok(st.title, `${courseLabel} ${pid} step ${si}: missing title`);
-      assert.ok(!st.html.includes("data-apply="), `${courseLabel} ${pid} step ${si}: leftover data-apply attribute`);
+      const h = st.html || "";
+      assert.ok(!h.includes("data-apply="), `${courseLabel} ${pid} step ${si}: leftover data-apply attribute`);
+      assert.ok(!/<hr\b/i.test(h), `${courseLabel} ${pid} step ${si}: leftover <hr> divider`);
+      const plain = h.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+      assert.ok(plain.length > 0 || /<(img|svg|figure|table)\b/i.test(h), `${courseLabel} ${pid} step ${si}: empty slide HTML`);
+      assert.ok(!h.includes("mitchell-open-lab-inline"), `${courseLabel} ${pid} step ${si}: unconverted mitchell-open-lab-inline`);
+      assert.ok(!h.includes("mitchell-lab-target"), `${courseLabel} ${pid} step ${si}: leftover mitchell-lab-target`);
+      assert.ok(!h.includes("image-reference"), `${courseLabel} ${pid} step ${si}: leftover clickable image-reference anchor`);
+      assert.ok(!/Activate Live Editable/i.test(h), `${courseLabel} ${pid} step ${si}: classic-book Activate Live wording`);
+      assert.ok(!/Present Slides/i.test(h), `${courseLabel} ${pid} step ${si}: classic-book Present Slides wording`);
+
+      if (pid.startsWith("t9") || pid.startsWith("t10")) {
+        assert.equal((st.solutions || []).length, 0, `${courseLabel} ${pid} step ${si}: unexpected worked solution button`);
+      }
+
+      for (const sol of st.solutions || []) {
+        assert.equal(sol.solutionIndex, undefined, `${courseLabel} ${pid} step ${si}: unresolved solutionIndex`);
+        assert.ok(
+          (typeof sol.replaceCode === "string" && sol.replaceCode.trim().length > 0) ||
+            (Array.isArray(sol.patch) && sol.patch.length > 0),
+          `${courseLabel} ${pid} step ${si}: solution needs replaceCode or non-empty patch`
+        );
+        if (sol.replaceCode != null) {
+          assert.ok(sol.replaceCode.trim().length > 0, `${courseLabel} ${pid} step ${si}: empty solution replaceCode`);
+          assert.ok(!/^\s*['"]?\s*\(\s*\n/m.test(sol.replaceCode), `${courseLabel} ${pid} step ${si}: corrupted solution formatting`);
+          // Pygments token-per-line bug turned short blocks into hundreds of 1-token lines
+          const lines = sol.replaceCode.split("\n");
+          const avgLen = sol.replaceCode.length / Math.max(1, lines.length);
+          assert.ok(lines.length < 15 || avgLen >= 10, `${courseLabel} ${pid} step ${si}: suspicious token-per-line solution (lines=${lines.length}, avg=${avgLen.toFixed(1)})`);
+        }
+        if (Array.isArray(sol.patch)) {
+          for (const p of sol.patch) {
+            assert.ok(!String(p.replace || "").trimEnd().includes("\n"), `${courseLabel} ${pid} step ${si}: multiline newline artifact in single-line patch`);
+          }
+        }
+      }
 
       const t = st.target;
       if (t && t.cell != null) {
@@ -65,6 +100,18 @@ function validateCourseBundle(courseLabel, pubDir, expectedTutorials, expectedPa
           `${courseLabel} ${pid} step ${si}: target.cell=${t.cell} out of bounds (cells=${part.cells.length})`
         );
         const cellCode = part.cells[t.cell];
+        for (const sol of st.solutions || []) {
+          let nextCode = cellCode;
+          if (sol.replaceCode != null) {
+            nextCode = sol.replaceCode;
+          } else if (Array.isArray(sol.patch)) {
+            for (const p of sol.patch) {
+              assert.ok(nextCode.includes(p.find), `${courseLabel} ${pid} step ${si}: patch.find missing in cell ${t.cell}`);
+              nextCode = nextCode.replace(p.find, p.replace);
+            }
+          }
+          assert.notEqual(nextCode, cellCode, `${courseLabel} ${pid} step ${si}: solution left cell ${t.cell} unchanged`);
+        }
         if (t.from) {
           assert.ok(cellCode.includes(t.from), `${courseLabel} ${pid} step ${si}: target.from not in cell ${t.cell}`);
         }
@@ -87,12 +134,18 @@ function validateCourseBundle(courseLabel, pubDir, expectedTutorials, expectedPa
 
       // Check local image paths exist on disk
       let m;
-      while ((m = imgSrcRe.exec(st.html || "")) !== null) {
+      while ((m = imgSrcRe.exec(h)) !== null) {
         const src = m[1];
         if (src.startsWith("data:") || src.startsWith("http://") || src.startsWith("https://")) continue;
         const resolved = path.resolve(studioDir, src);
         assert.ok(fs.existsSync(resolved), `${courseLabel} ${pid} step ${si}: missing image ${src} -> ${resolved}`);
       }
+    }
+
+    if (part.kernel === "julia") {
+      part.cells.forEach((cellCode, ci) => {
+        assert.ok(!/^const\s+/m.test(cellCode), `${courseLabel} ${pid} cell ${ci}: top-level const breaks re-run idempotency`);
+      });
     }
   }
   return data;

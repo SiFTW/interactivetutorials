@@ -184,7 +184,9 @@
       kernelName: null, // "julia" | "python3"
       kernelBusy: false,
       workdir: "",
+      chapterId: "",
       appliedWorkdir: null,
+      appliedChapterId: null,
       fallbackTarget: null,
       error: null,
     };
@@ -391,6 +393,7 @@
       // Close previous kernel WS before starting/reusing
       closeWs();
       state.appliedWorkdir = null;
+      state.appliedChapterId = null;
 
       // Reuse an existing server kernel with the matching language if already running
       try {
@@ -651,9 +654,10 @@
       });
     }
 
-    async function ensureWorkdir(sock, kernelName, workdir) {
+    async function ensureWorkdir(sock, kernelName, workdir, chapterId) {
       const target = String(workdir || "").replace(/^\/+|\/+$/g, "");
-      if (state.appliedWorkdir === target) return;
+      const ch = String(chapterId || target || "");
+      if (state.appliedWorkdir === target && state.appliedChapterId === ch) return;
       const absTarget = target ? `/home/jovyan/work/${target}` : "/home/jovyan/work";
       const code =
         kernelName === "python3"
@@ -661,6 +665,7 @@
           : `isdir(${JSON.stringify(absTarget)}) && cd(${JSON.stringify(absTarget)})`;
       await sendExecuteRaw(sock, code);
       state.appliedWorkdir = target;
+      state.appliedChapterId = ch;
     }
 
     async function connect(opts = {}) {
@@ -671,9 +676,11 @@
       const runner = (async () => {
         const kernelName = opts.kernelName || state.kernelName || "julia";
         const workdir = opts.workdir != null ? opts.workdir : state.workdir;
+        const chapterId = opts.chapterId != null ? opts.chapterId : state.chapterId;
         const servers = getServers();
         const failover = window.MitchellFailover;
         state.workdir = workdir;
+        state.chapterId = chapterId;
         state.fallbackTarget = null;
         state.error = null;
 
@@ -698,7 +705,7 @@
               persistSession(baseUrl, t.token, "");
               const kid = await ensureKernel(kernelName);
               const sock = await openChannels(kid);
-              await ensureWorkdir(sock, kernelName, workdir);
+              await ensureWorkdir(sock, kernelName, workdir, chapterId);
               startHealthMonitor();
               setState({
                 status: "ready",
@@ -764,7 +771,7 @@
             persistSession(creds.baseUrl, creds.token, target.imageId || "");
             const kid = await ensureKernel(kernelName);
             const sock = await openChannels(kid);
-            await ensureWorkdir(sock, kernelName, workdir);
+            await ensureWorkdir(sock, kernelName, workdir, chapterId);
             startHealthMonitor();
             setState({
               status: "ready",
@@ -807,21 +814,23 @@
       }
     }
 
-    async function ensureContext({ kernelName, workdir }) {
+    async function ensureContext({ kernelName, workdir, chapterId }) {
       const wantedKernel = kernelName || "julia";
-      const wantedWorkdir = workdir || "";
+      const wantedWorkdir = workdir != null ? workdir : state.workdir || "";
+      const wantedChapter = chapterId != null ? chapterId : state.chapterId || wantedWorkdir;
       state.workdir = wantedWorkdir;
+      state.chapterId = wantedChapter;
       if (state.status !== "ready" || !state.creds) {
-        return connect({ kernelName: wantedKernel, workdir: wantedWorkdir });
+        return connect({ kernelName: wantedKernel, workdir: wantedWorkdir, chapterId: wantedChapter });
       }
       if (state.kernelName !== wantedKernel || !state.kernelId || !ws || ws.readyState !== WebSocket.OPEN) {
         const kid = await ensureKernel(wantedKernel);
         const sock = await openChannels(kid);
-        await ensureWorkdir(sock, wantedKernel, wantedWorkdir);
+        await ensureWorkdir(sock, wantedKernel, wantedWorkdir, wantedChapter);
         setState({ status: "ready", statusText: "Idle" });
         return getState();
       }
-      await ensureWorkdir(ws, wantedKernel, wantedWorkdir);
+      await ensureWorkdir(ws, wantedKernel, wantedWorkdir, wantedChapter);
       return getState();
     }
 
@@ -829,8 +838,9 @@
       const task = execQueue.then(async () => {
         const wantedKernel = opts.kernelName || state.kernelName || "julia";
         const wantedWorkdir = opts.workdir != null ? opts.workdir : state.workdir;
+        const wantedChapter = opts.chapterId != null ? opts.chapterId : state.chapterId;
         try {
-          await ensureContext({ kernelName: wantedKernel, workdir: wantedWorkdir });
+          await ensureContext({ kernelName: wantedKernel, workdir: wantedWorkdir, chapterId: wantedChapter });
           const sock = await openChannels(state.kernelId);
           return await sendExecuteRaw(sock, code, opts);
         } catch (err) {
@@ -860,12 +870,15 @@
       return resp.ok;
     }
 
-    async function restart({ kernelName, workdir } = {}) {
+    async function restart({ kernelName, workdir, chapterId } = {}) {
       if (!state.creds || !state.kernelId) {
-        return connect({ kernelName: kernelName || state.kernelName || "julia", workdir });
+        return connect({ kernelName: kernelName || state.kernelName || "julia", workdir, chapterId });
       }
       const wantedKernel = kernelName || state.kernelName || "julia";
       const wantedWorkdir = workdir != null ? workdir : state.workdir;
+      const wantedChapter = chapterId != null ? chapterId : state.chapterId;
+      state.workdir = wantedWorkdir;
+      state.chapterId = wantedChapter;
       setState({
         status: "connecting",
         statusText: "Restarting kernel…",
@@ -874,6 +887,7 @@
       });
       closeWs();
       state.appliedWorkdir = null;
+      state.appliedChapterId = null;
       const resp = await apiFetch(`api/kernels/${encodeURIComponent(state.kernelId)}/restart`, {
         method: "POST",
       });
@@ -882,7 +896,7 @@
         await ensureKernel(wantedKernel);
       }
       const sock = await openChannels(state.kernelId);
-      await ensureWorkdir(sock, wantedKernel, wantedWorkdir);
+      await ensureWorkdir(sock, wantedKernel, wantedWorkdir, wantedChapter);
       setState({
         status: "ready",
         statusText: "Idle",
@@ -900,9 +914,11 @@
       state.creds = null;
       state.kernelId = null;
       state.appliedWorkdir = null;
+      state.appliedChapterId = null;
       return connect({
         kernelName: state.kernelName || "julia",
         workdir: state.workdir,
+        chapterId: state.chapterId,
         forceNew: true,
         preferredUrl: target.url,
         excludeUrls: exclude,
@@ -944,10 +960,11 @@
       return resp.json();
     }
 
-    async function syncNotebookAndGetLabUrl(notebookPath, cells, kernelName, workdir) {
+    async function syncNotebookAndGetLabUrl(notebookPath, cells, kernelName, workdir, chapterId) {
       await ensureContext({
         kernelName,
         workdir: workdir != null ? workdir : state.workdir,
+        chapterId: chapterId != null ? chapterId : state.chapterId,
       });
       if (!notebookPath) {
         return buildLabUrl("");

@@ -320,7 +320,8 @@
         if (ctx.openFilesSidebar) ctx.openFilesSidebar();
         container = ctx.fileListEl;
       } else if (target.file) {
-        if (ctx.openFileTab) ctx.openFileTab(target.file);
+        if (ctx.openFileTab) await ctx.openFileTab(target.file);
+        if (myGen !== gen) return;
         const fPanel = ctx.getFilePanel && ctx.getFilePanel(target.file);
         if (fPanel) {
           container = fPanel.scrollEl;
